@@ -1,11 +1,11 @@
 ---
-name: go-hexagonal-audit
-description: "Use when asked to audit, review, validate or measure how much an existing Go API (one not created from the template) follows the hexagonal-api conventions: layering, CQRS, authorization, JWT, REST vs GraphQL surface, error handling, database access, tests, observability. Read-only; produces the findings report that go-hexagonal-rework consumes."
+name: hexagonal-audit
+description: "Use when asked to audit, review, validate or measure how much an existing Go API (one not created from the template) follows the hexagonal-api conventions: layering, CQRS, authorization, JWT, REST vs GraphQL surface, error handling, database access, tests, observability. Read-only; produces the findings report that hexagonal-rework consumes."
 ---
 
 # Auditoría de un proyecto Go contra `hexagonal-api`
 
-**Solo lectura. Evidencia antes que opinión. El informe tiene un formato fijo porque otra skill (`go-hexagonal-rework`) lo consume.**
+**Solo lectura. Evidencia antes que opinión. El informe tiene un formato fijo porque otra skill (`hexagonal-rework`) lo consume.**
 
 Las reglas viven en `hexagonal-api`: léela antes (§1 estructura, §4 aplicación, §5 infraestructura, §7 seguridad). Esta skill **no las repite**: da el método, el catálogo de hallazgos con IDs estables y el formato del informe.
 
@@ -81,7 +81,7 @@ Cada hallazgo lleva una etiqueta: **medido** (salida de un comando), **reproduci
 ## 5. Informe (formato fijo)
 
 ```markdown
-# Auditoría go-hexagonal: <proyecto> (<fecha>, commit <sha>)
+# Auditoría hexagonal: <proyecto> (<fecha>, commit <sha>)
 
 ## Resumen
 Críticos N · Altos N · Medios N · Bajos N · Info N.  Estado de partida: build/vet/test/lint = …
@@ -93,7 +93,7 @@ Qué bloquea una migración incremental: …  (no un porcentaje de «cumplimient
 ## Ya cumple (el rework lo conserva)
 ## No es hallazgo
 ## Decisiones de producto pendientes (cambian un contrato externo o el comportamiento)
-## Siguiente paso: `go-hexagonal-rework`
+## Siguiente paso: `hexagonal-rework`
 ```
 
 - Un ID del catálogo por incidencia; si se repite en varios sitios, una fila con todos los `fichero:línea`.
@@ -111,7 +111,7 @@ Usar Gin. Un `GET /health` público. HS256 como algoritmo (el fallo es validarlo
 | Error | Corrección |
 |---|---|
 | Dar «cumple un 5 %» | Recuentos por severidad; un porcentaje no ordena el trabajo |
-| Recomendar «crear el repo desde la plantilla y reescribir» | Ruta incremental: `go-hexagonal-rework`. La plantilla es referencia, no destino |
+| Recomendar «crear el repo desde la plantilla y reescribir» | Ruta incremental: `hexagonal-rework`. La plantilla es referencia, no destino |
 | Afirmar una vulnerabilidad sin probar ni marcar `leído` | Reproducir en una copia o etiquetar `leído` |
 | Hallazgos sin `fichero:línea` | Sin ubicación no se puede arreglar |
 | Mezclar decisiones de producto con hallazgos | Sección propia; el rework pregunta |

@@ -92,15 +92,15 @@ Then rename `mooc`/`Course`/`Author` to your domain and delete what you do not n
 | Skill | Use it to |
 |---|---|
 | `skill/hexagonal-api` | write new Go APIs or add code: the conventions this skeleton implements (rules, structure, checklist, common mistakes) |
-| `skill/go-hexagonal-audit` | measure how far an existing Go project is from those conventions. Read-only; report with stable IDs, `file:line`, severity and effort |
-| `skill/go-hexagonal-rework` | adapt an existing project in small green steps from the audit: security first, characterization tests, vertical slices, no contract changes without approval |
+| `skill/hexagonal-audit` | measure how far an existing Go project is from those conventions. Read-only; report with stable IDs, `file:line`, severity and effort |
+| `skill/hexagonal-rework` | adapt an existing project in small green steps from the audit: security first, characterization tests, vertical slices, no contract changes without approval |
 
 Install them once per machine so coding agents follow them in any project:
 
 ```sh
 git clone https://github.com/Tutitoos/hexagonal-api ~/src/hexagonal-api
 mkdir -p ~/.omp/agent/skills
-for s in hexagonal-api go-hexagonal-audit go-hexagonal-rework; do
+for s in hexagonal-api hexagonal-audit hexagonal-rework; do
   ln -s ~/src/hexagonal-api/skill/$s ~/.omp/agent/skills/$s   # omp
 done
 # or per project, for agents that read .agents/skills:
