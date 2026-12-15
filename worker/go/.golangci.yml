@@ -1,0 +1,74 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: standard
+  enable:
+    - depguard   # enforces the dependency direction below
+    - errorlint  # %w / errors.Is / errors.As instead of == and type assertions
+    - bodyclose  # an unclosed HTTP body leaks a connection per call
+    - noctx      # every outgoing request carries a context
+    - misspell
+  settings:
+    depguard:
+      rules:
+        # domain: the vocabulary. Standard library only.
+        domain:
+          list-mode: strict
+          files:
+            - "**/internal/domain/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+        # Leaf building blocks know the domain and nothing else of ours.
+        leaves:
+          list-mode: strict
+          files:
+            - "**/internal/queue/*.go"
+            - "**/internal/retry/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/example/worker-skeleton/internal/domain
+        # events: domain only (it is handed a Sender, it does not import the HTTP client).
+        events:
+          list-mode: strict
+          files:
+            - "**/internal/events/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/example/worker-skeleton/internal/domain
+        # The scheduler is the core: it depends on ports, never on adapters or concrete sources.
+        scheduler:
+          list-mode: strict
+          files:
+            - "**/internal/scheduler/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/example/worker-skeleton/internal/domain
+            - github.com/example/worker-skeleton/internal/events
+            - github.com/example/worker-skeleton/internal/queue
+            - github.com/example/worker-skeleton/internal/retry
+        # Adapters (backend client, sources) know the domain; not the scheduler, not each other.
+        adapters:
+          list-mode: strict
+          files:
+            - "**/internal/backend/*.go"
+            - "**/internal/sources/**/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/example/worker-skeleton/internal/domain
+        # config reads the environment and nothing else.
+        config:
+          list-mode: strict
+          files:
+            - "**/internal/config/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/kelseyhightower/envconfig

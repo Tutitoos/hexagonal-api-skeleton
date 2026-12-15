@@ -29,6 +29,23 @@ jobs:
       - name: Test (integration tests use Docker, available on ubuntu-latest)
         run: go test -race ./...
 
+  worker-go:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker/go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: worker/go/go.mod
+          cache-dependency-path: worker/go/go.sum
+      - uses: golangci/golangci-lint-action@v8   # runs depguard dependency rules
+        with:
+          version: latest
+          working-directory: worker/go
+      - run: go test -race ./...
+
   frontend-ts:
     runs-on: ubuntu-24.04 # ubuntu-latest is 26.04, which Playwright 1.55 cannot install browsers on
     defaults:
