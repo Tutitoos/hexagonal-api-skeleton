@@ -54,11 +54,16 @@ linters:
           allow:
             - $gostd
             - github.com/google/uuid
-        # GraphQL and HTTP adapters talk to the buses, never to storage.
+        # GraphQL, MCP and HTTP adapters talk to the buses, never to storage.
         primary-adapters:
           list-mode: lax
           files:
+            # "dir/*.go" and "dir/**/*.go" are both needed: the second one does not match files directly in dir.
+            - "**/internal/platform/graphql/*.go"
             - "**/internal/platform/graphql/**/*.go"
+            - "**/internal/platform/mcpserver/*.go"
+            - "**/internal/platform/mcpserver/**/*.go"
+            - "**/internal/platform/server/*.go"
             - "**/internal/platform/server/**/*.go"
             - "!$test"
           deny:

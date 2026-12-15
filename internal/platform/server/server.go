@@ -1,4 +1,4 @@
-// Package server is the Gin HTTP transport: /graphql, /health and (local only) /playground.
+// Package server is the Gin HTTP transport: /graphql, /health, optional /mcp and (local only) /playground.
 package server
 
 import (
@@ -70,6 +70,15 @@ func New(cfg Config, graphqlHandler http.Handler, verifier authn.TokenVerifier, 
 		s.engine.GET("/playground", gin.WrapH(playground.Handler("GraphQL", "/graphql")))
 	}
 	return s
+}
+
+// MountMCP serves an MCP handler at /mcp behind the same middleware as /graphql (tracing, JWT authentication).
+// Call it only when MCP is enabled: without it /mcp is a plain 404.
+func (s *Server) MountMCP(h http.Handler) {
+	s.engine.Any("/mcp", func(c *gin.Context) {
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxBodyBytes)
+		h.ServeHTTP(c.Writer, c.Request)
+	})
 }
 
 // Handler returns the underlying http.Handler (used by tests).

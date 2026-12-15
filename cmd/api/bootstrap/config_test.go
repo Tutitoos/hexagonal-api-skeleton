@@ -4,11 +4,24 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kelseyhightower/envconfig"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/example/hexagonal-api-skeleton/cmd/api/bootstrap"
 )
+
+func TestOptionalFeaturesAreOffByDefaultAndSwitchableByEnv(t *testing.T) {
+	var cfg bootstrap.Config
+	require.NoError(t, envconfig.Process("APP", &cfg))
+	assert.False(t, cfg.McpEnabled, "MCP must be opt-in")
+	assert.False(t, cfg.OtelEnabled, "telemetry must be opt-in")
+
+	t.Setenv("APP_MCPENABLED", "true")
+	var on bootstrap.Config
+	require.NoError(t, envconfig.Process("APP", &on))
+	assert.True(t, on.McpEnabled)
+}
 
 func TestJWTConfig(t *testing.T) {
 	long := strings.Repeat("s", 32)

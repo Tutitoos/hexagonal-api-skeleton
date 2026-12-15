@@ -31,6 +31,8 @@ services:
       APP_DBHOST: postgres
       APP_DBMIGRATE: "true"
       # APP_ENV=local falls back to an insecure dev JWT secret. Outside local set APP_JWTSECRET (>= 32 bytes).
+      # MCP endpoint (/mcp) is off unless enabled:
+      #   APP_MCPENABLED: "true"
       # Telemetry is off unless enabled. With `--profile observability`, set these two:
       #   APP_OTELENABLED: "true"
       #   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317

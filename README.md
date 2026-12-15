@@ -28,6 +28,7 @@ exercised against a real PostgreSQL.
 | In-memory recorder for telemetry tests | `internal/platform/telemetry/telemetrytest/` |
 | Local collector (`make observe`) | `deploy/otel-collector.yaml`, `docker-compose.yaml` profile `observability` |
 | Behavior contract (OpenSpec): specs per capability, `make specs` validates | `openspec/specs/*/spec.md`, `openspec/config.yaml` |
+| MCP server (tools over the same buses/JWT), switchable with `APP_MCPENABLED` | `internal/platform/mcpserver/`, `server.MountMCP`, `openspec/specs/mcp/` |
 | Composition root, env config | `cmd/api/bootstrap/bootstrap.go` |
 | Architecture enforced by the linter | `.golangci.yml` (depguard) |
 | Tests per layer | `*_test.go` next to each package; Postgres ones use testcontainers |
@@ -45,6 +46,22 @@ docker compose --profile observability logs otel-collector
 `APP_OTELEXPORTER=stdout` prints spans and metrics to the console instead. Sampling: `APP_OTELSAMPLERATIO` (0..1).
 Verified against a real collector: one trace per request (HTTP → GraphQL → command/query → SQL), the caller's
 `traceparent` is continued, `trace_id` appears in the request log, and the outbox relay span is *linked* to the producer's trace.
+
+## MCP (optional)
+
+Off by default. `APP_MCPENABLED=true` serves MCP (streamable HTTP, stateless, JSON responses) at `POST /mcp`; otherwise `/mcp` is a 404.
+Tools: `register_author`, `create_course`, `get_course`, `list_courses`. Each runs the same command/query as the GraphQL operation,
+so authorization lives in the handlers and errors keep the GraphQL codes (`NOT_FOUND: course not found`, `INTERNAL: internal error`).
+Authenticate with the same bearer token (`make token SUB=<uuid> ROLES=admin`):
+
+```sh
+APP_MCPENABLED=true APP_DBMIGRATE=true go run ./cmd/api
+curl -s localhost:8080/mcp -H "authorization: Bearer $(make -s token SUB=root ROLES=admin)" \
+  -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+A new use case becomes an MCP tool by adding one `mcp.AddTool` in `mcpserver.NewHandler` (translate input → command/query → bus). Never reach storage from there.
 
 ## Specs (OpenSpec)
 
@@ -74,6 +91,8 @@ Then rename `mooc`/`Course`/`Author` to your domain and delete what you do not n
 - Auth model: missing token ⇒ anonymous request, handlers answer `UNAUTHENTICATED` (HTTP 200); invalid/expired token ⇒ HTTP 401 from the middleware. `/health` stays public. Roles: `admin` (everything), `author` (own courses; its `sub` is the author uuid), any authenticated caller can read.
 - `APP_JWTSECRET` (>= 32 bytes) is mandatory outside `APP_ENV=local`; locally an insecure dev secret is used. Issuer/audience default to `hexagonal-api`; set them to your IdP's values.
 - HS256 with one shared secret is a `shortcut:` (see `jwt.go`): move to RS256/ES256 + JWKS when an external IdP signs tokens.
+- depguard `files:` globs: `dir/**/*.go` does **not** match files directly in `dir`; list `dir/*.go` too. Always plant a forbidden import to prove a new rule fires (and run lint on that package alone: the full run caps at 3 identical issues).
+- MCP SDK (`modelcontextprotocol/go-sdk`): a tool failure is a *result* (`isError: true`), not a Go error; return `(result, zero, nil)`. Stateless + `JSONResponse` keeps it a plain POST behind Gin, and the request context (principal, trace) reaches the tool handler unchanged.
 - otelpgx records a query span only when the context already carries a recording span, so background polling (relay, gauge callbacks) creates no orphan traces; `TestPool_TracesQueriesWithoutRecordingParameters` pins it.
 - Shut telemetry down **before** `pool.Close()`: the final metric flush runs the outbox gauge callback, which queries the database (`closed pool` otherwise).
 - Business errors (`NOT_FOUND`, `FORBIDDEN`, …) never fail a span; only `INTERNAL` does. Metric labels are operation type, root field and outcome only; never the query text, variables or SQL parameters.

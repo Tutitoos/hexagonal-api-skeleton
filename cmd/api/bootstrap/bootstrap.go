@@ -21,6 +21,7 @@ import (
 	platformjwt "github.com/example/hexagonal-api-skeleton/internal/platform/auth/jwt"
 	"github.com/example/hexagonal-api-skeleton/internal/platform/bus/inmemory"
 	"github.com/example/hexagonal-api-skeleton/internal/platform/graphql"
+	"github.com/example/hexagonal-api-skeleton/internal/platform/mcpserver"
 	"github.com/example/hexagonal-api-skeleton/internal/platform/server"
 	"github.com/example/hexagonal-api-skeleton/internal/platform/storage/postgres"
 	"github.com/example/hexagonal-api-skeleton/internal/platform/telemetry"
@@ -48,6 +49,9 @@ type Config struct {
 	GqlRequestTimeout  time.Duration `default:"10s"`
 
 	OutboxInterval time.Duration `default:"500ms"`
+
+	// McpEnabled serves the MCP endpoint at /mcp (tools over the same buses and JWT as GraphQL). Off by default.
+	McpEnabled bool `default:"false"`
 
 	// Telemetry is off by default. When on, the OTLP endpoint/headers/TLS come from the standard
 	// OTEL_EXPORTER_OTLP_* variables (for a local collector: OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317).
@@ -192,6 +196,10 @@ func Run(ctx context.Context) error {
 	srv := server.New(server.Config{
 		Host: cfg.Host, Port: cfg.Port, ShutdownTimeout: cfg.ShutdownTimeout, Local: local,
 	}, gqlHandler, verifier, tel, log)
+	if cfg.McpEnabled {
+		srv.MountMCP(mcpserver.NewHandler(mcpserver.Config{Name: cfg.ServiceName, Version: cfg.ServiceVersion}, commandBus, queryBus, log))
+		log.Info("mcp enabled", "path", "/mcp")
+	}
 
 	g, ctx := errgroup.WithContext(ctx)
 	g.Go(func() error { return relay.Run(ctx) })

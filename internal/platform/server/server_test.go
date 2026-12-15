@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
@@ -18,6 +19,7 @@ import (
 	"github.com/example/hexagonal-api-skeleton/internal/creating"
 	"github.com/example/hexagonal-api-skeleton/internal/platform/auth/jwt"
 	"github.com/example/hexagonal-api-skeleton/internal/platform/graphql"
+	"github.com/example/hexagonal-api-skeleton/internal/platform/mcpserver"
 	"github.com/example/hexagonal-api-skeleton/internal/platform/server"
 	"github.com/example/hexagonal-api-skeleton/internal/platform/telemetry"
 	"github.com/example/hexagonal-api-skeleton/internal/platform/telemetry/telemetrytest"
@@ -145,6 +147,106 @@ func TestTraceContinuesAcrossTheLayers(t *testing.T) {
 	assert.Equal(t, callerSpanID, httpSpan.Parent().SpanID().String(), "server span is a child of the caller's span")
 	assert.Equal(t, httpSpan.SpanContext().SpanID(), gqlSpan.Parent().SpanID())
 	assert.Equal(t, gqlSpan.SpanContext().SpanID(), cmdSpan.Parent().SpanID())
+}
+
+// bearer adds a fixed Authorization header to every request of an MCP client.
+type bearer string
+
+func (b bearer) RoundTrip(r *http.Request) (*http.Response, error) {
+	r = r.Clone(r.Context())
+	if b != "" {
+		r.Header.Set("Authorization", "Bearer "+string(b))
+	}
+	return http.DefaultTransport.RoundTrip(r)
+}
+
+func mcpServer(t *testing.T, cb *commandmocks.Bus, qb *querymocks.Bus) *httptest.Server {
+	t.Helper()
+	s := server.New(server.Config{}, http.NotFoundHandler(), verifier(t), telemetry.Noop(), log)
+	s.MountMCP(mcpserver.NewHandler(mcpserver.Config{Name: "test", Version: "0"}, cb, qb, log))
+	ts := httptest.NewServer(s.Handler())
+	t.Cleanup(ts.Close)
+	return ts
+}
+
+func TestMCPIsOffUnlessMounted(t *testing.T) {
+	h := server.New(server.Config{}, http.NotFoundHandler(), verifier(t), telemetry.Noop(), log).Handler()
+
+	rec := do(h, http.MethodPost, "/mcp", `{}`)
+
+	assert.Equal(t, http.StatusNotFound, rec.Code)
+}
+
+func TestMCPAuthenticatesWithTheSameJWTAsGraphQL(t *testing.T) {
+	token, err := jwt.Issue(jwtCfg, auth.Principal{Subject: "author-1", Roles: []string{auth.RoleAuthor}}, time.Minute)
+	require.NoError(t, err)
+	cb, qb := commandmocks.NewBus(t), querymocks.NewBus(t)
+	cb.On("Dispatch", mock.MatchedBy(func(ctx context.Context) bool {
+		p, ok := auth.FromContext(ctx)
+		return ok && p.Subject == "author-1" && p.HasRole(auth.RoleAuthor)
+	}), creating.NewCourseCommand("c1", "Go", "10h", "author-1")).Return(nil)
+	ts := mcpServer(t, cb, qb)
+	cs, err := mcp.NewClient(&mcp.Implementation{Name: "c", Version: "0"}, nil).Connect(context.Background(),
+		&mcp.StreamableClientTransport{
+			Endpoint: ts.URL + "/mcp", DisableStandaloneSSE: true,
+			HTTPClient: &http.Client{Transport: bearer(token)},
+		}, nil)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = cs.Close() })
+
+	res, err := cs.CallTool(context.Background(), &mcp.CallToolParams{
+		Name:      "create_course",
+		Arguments: map[string]any{"id": "c1", "name": "Go", "duration": "10h", "author_id": "author-1"},
+	})
+
+	require.NoError(t, err)
+	assert.False(t, res.IsError)
+}
+
+func TestMCPCallsAreTracedWithoutAnyMCPSpecificInstrument(t *testing.T) {
+	rec := telemetrytest.New()
+	token, err := jwt.Issue(jwtCfg, auth.Principal{Subject: "root", Roles: []string{auth.RoleAdmin}}, time.Minute)
+	require.NoError(t, err)
+	raw, qb := commandmocks.NewBus(t), querymocks.NewBus(t)
+	raw.On("Dispatch", mock.Anything, mock.Anything).Return(nil)
+	commands, err := telemetry.InstrumentCommandBus(raw, rec.Telemetry)
+	require.NoError(t, err)
+	s := server.New(server.Config{}, http.NotFoundHandler(), verifier(t), rec.Telemetry, log)
+	s.MountMCP(mcpserver.NewHandler(mcpserver.Config{Name: "test", Version: "0"}, commands, qb, log))
+	ts := httptest.NewServer(s.Handler())
+	t.Cleanup(ts.Close)
+	cs, err := mcp.NewClient(&mcp.Implementation{Name: "c", Version: "0"}, nil).Connect(context.Background(),
+		&mcp.StreamableClientTransport{
+			Endpoint: ts.URL + "/mcp", DisableStandaloneSSE: true,
+			HTTPClient: &http.Client{Transport: bearer(token)},
+		}, nil)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = cs.Close() })
+
+	_, err = cs.CallTool(context.Background(), &mcp.CallToolParams{
+		Name:      "register_author",
+		Arguments: map[string]any{"id": "a1", "name": "Ann"},
+	})
+
+	require.NoError(t, err)
+	cmd := rec.Span(t, "command command.registering.author")
+	var sameTrace bool
+	for _, sp := range rec.Spans() {
+		sameTrace = sameTrace || (sp.Name() == "POST /mcp" && sp.SpanContext().TraceID() == cmd.SpanContext().TraceID())
+	}
+	assert.True(t, sameTrace, "the command span belongs to the trace of the POST /mcp request")
+}
+
+func TestMCPRejectsABadTokenBeforeAnyTool(t *testing.T) {
+	cb, qb := commandmocks.NewBus(t), querymocks.NewBus(t) // no expectations: nothing may be dispatched
+	ts := mcpServer(t, cb, qb)
+
+	resp, err := (&http.Client{Transport: bearer("not-a-jwt")}).Post(ts.URL+"/mcp", "application/json",
+		strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`))
+
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = resp.Body.Close() })
+	assert.Equal(t, http.StatusUnauthorized, resp.StatusCode)
 }
 
 func TestHealthProbesAreNotTraced(t *testing.T) {
