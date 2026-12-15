@@ -99,6 +99,7 @@ Qué bloquea una migración incremental: …  (no un porcentaje de «cumplimient
 ```
 
 - Un ID del catálogo por incidencia; si se repite en varios sitios, una fila con todos los `fichero:línea`.
+- **Los recuentos del resumen se cuentan de la tabla, fila a fila, al terminar.** Escribe la tabla primero y el resumen después.
 - **`Depende de`:** los `S*` y `A4`/`D4` se arreglan **en el sitio** y no dependen de ningún `C*`/`E*` (déjalo en `—`); solo pueden depender de otro `S*`. El orden de rodajas lo da el rework, no el informe.
 - **Ya cumple** no puede estar vacío: lo correcto también se mantiene.
 - **Decisiones de producto**: eliminar/migrar una API REST, cambiar tipos de ID, retirar un login, política de borrado. Nunca las decidas tú.

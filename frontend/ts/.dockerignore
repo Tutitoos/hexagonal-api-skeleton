@@ -1,0 +1,9 @@
+node_modules
+build
+.react-router
+.env
+e2e
+testdata
+playwright-report
+test-results
+skills

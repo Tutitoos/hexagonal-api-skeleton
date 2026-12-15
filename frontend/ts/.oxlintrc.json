@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "unicorn"],
+  "categories": { "correctness": "error" },
+  "env": { "browser": true, "node": true, "es2023": true },
+  "ignorePatterns": ["build", ".react-router", "testdata"],
+  "rules": {
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-explicit-any": "error",
+    "no-console": "error",
+    "eqeqeq": "error"
+  },
+  "overrides": [
+    { "files": ["scripts/**", "e2e/**"], "rules": { "no-console": "off" } }
+  ]
+}

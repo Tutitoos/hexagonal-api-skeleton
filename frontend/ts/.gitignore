@@ -1,0 +1,9 @@
+node_modules
+build
+dist
+.react-router
+.env
+# the legacy fixture commits its .env on purpose (planted violation S3)
+!testdata/legacy-dashboard/.env
+playwright-report
+test-results

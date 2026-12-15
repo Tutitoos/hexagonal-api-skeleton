@@ -28,3 +28,28 @@ jobs:
         run: npx -y @fission-ai/openspec@latest validate --all --strict --no-interactive
       - name: Test (integration tests use Docker, available on ubuntu-latest)
         run: go test -race ./...
+
+  frontend-ts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/ts/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend/ts/.node-version
+          cache: pnpm
+          cache-dependency-path: frontend/ts/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm arch:check
+      - run: pnpm test
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: End to end (builds and serves the app in test mode)
+        run: CI=1 pnpm test:e2e
