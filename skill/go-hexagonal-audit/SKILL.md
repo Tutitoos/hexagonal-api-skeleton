@@ -1,13 +1,13 @@
 ---
 name: go-hexagonal-audit
-description: "Use when asked to audit, review, validate or measure how much an existing Go API (one not created from the template) follows the go-hexagonal-api conventions: layering, CQRS, authorization, JWT, REST vs GraphQL surface, error handling, database access, tests, observability. Read-only; produces the findings report that go-hexagonal-rework consumes."
+description: "Use when asked to audit, review, validate or measure how much an existing Go API (one not created from the template) follows the hexagonal-api conventions: layering, CQRS, authorization, JWT, REST vs GraphQL surface, error handling, database access, tests, observability. Read-only; produces the findings report that go-hexagonal-rework consumes."
 ---
 
-# Auditoría de un proyecto Go contra `go-hexagonal-api`
+# Auditoría de un proyecto Go contra `hexagonal-api`
 
 **Solo lectura. Evidencia antes que opinión. El informe tiene un formato fijo porque otra skill (`go-hexagonal-rework`) lo consume.**
 
-Las reglas viven en `go-hexagonal-api`: léela antes (§1 estructura, §4 aplicación, §5 infraestructura, §7 seguridad). Esta skill **no las repite**: da el método, el catálogo de hallazgos con IDs estables y el formato del informe.
+Las reglas viven en `hexagonal-api`: léela antes (§1 estructura, §4 aplicación, §5 infraestructura, §7 seguridad). Esta skill **no las repite**: da el método, el catálogo de hallazgos con IDs estables y el formato del informe.
 
 ## 1. Inventario (un minuto)
 
@@ -32,7 +32,7 @@ Si el proyecto ya tiene `internal/platform/` y un `.golangci.yml` con `depguard`
 
 ## 3. Pase de criterio: catálogo de hallazgos
 
-Recorre **cada handler/ruta** preguntando quién puede ejecutarla y sobre qué recurso (S1, S2), y cada servicio preguntando dónde está la regla de negocio (C4). Cita siempre la regla de `go-hexagonal-api` (§).
+Recorre **cada handler/ruta** preguntando quién puede ejecutarla y sobre qué recurso (S1, S2), y cada servicio preguntando dónde está la regla de negocio (C4). Cita siempre la regla de `hexagonal-api` (§).
 
 | ID | Incumple | Cómo se detecta | Sev. |
 |---|---|---|---|

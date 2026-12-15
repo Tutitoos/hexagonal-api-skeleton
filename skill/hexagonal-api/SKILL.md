@@ -1,13 +1,13 @@
 ---
-name: go-hexagonal-api
+name: hexagonal-api
 description: "Use when creating, extending or reviewing a Go backend API (new project, new GraphQL query/mutation/resolver, new use case, repository, domain event, outbox, bootstrap/DI, JWT auth, OpenTelemetry traces/metrics, MCP server/tools for AI agents, OpenSpec specs, tests, folder layout, architecture lint) that must follow hexagonal architecture / ports and adapters / DDD / CQRS in the CodelyTV style with Gin, GraphQL (gqlgen) and PostgreSQL (pgx)."
 ---
 
 # Go Hexagonal API (estilo CodelyTV)
 
-Convención del equipo para APIs Go: hexagonal + CQRS + GraphQL. Hay un **esqueleto verificado**, fuente de verdad: https://github.com/Tutitoos/hexagonal-api-skeleton (repo **plantilla**, público). Compila, `make lint test` pasa (incl. Postgres real con testcontainers) y se probó de extremo a extremo. Esta skill vive en ese repo (`skill/go-hexagonal-api/SKILL.md`): no hay otra copia. Para leer los patrones, clónalo: `gh repo clone Tutitoos/hexagonal-api-skeleton /tmp/hexagonal-api-skeleton` (o, si ya trabajas dentro de una copia, lee el código directamente).
+Convención del equipo para APIs Go: hexagonal + CQRS + GraphQL. Hay un **esqueleto verificado**, fuente de verdad: https://github.com/Tutitoos/hexagonal-api (repo **plantilla**, público). Compila, `make lint test` pasa (incl. Postgres real con testcontainers) y se probó de extremo a extremo. Esta skill vive en ese repo (`skill/hexagonal-api/SKILL.md`): no hay otra copia. Para leer los patrones, clónalo: `gh repo clone Tutitoos/hexagonal-api /tmp/hexagonal-api` (o, si ya trabajas dentro de una copia, lee el código directamente).
 
-**Proyecto nuevo:** `gh repo create <owner>/<nombre> --template Tutitoos/hexagonal-api-skeleton --private --clone`, luego renombrar el módulo y el dominio (receta en el `README.md` del esqueleto, sección «Use as a starting point») y verificar con `go generate ./... && go mod tidy && make lint test-short specs`. Borra lo que no uses (§2).
+**Proyecto nuevo:** `gh repo create <owner>/<nombre> --template Tutitoos/hexagonal-api --private --clone`, luego renombrar el módulo y el dominio (receta en el `README.md` del esqueleto, sección «Use as a starting point») y verificar con `go generate ./... && go mod tidy && make lint test-short specs`. Borra lo que no uses (§2).
 **Código nuevo en un proyecto existente:** leer primero el patrón equivalente del esqueleto y repetirlo. Si el repo ya tiene su propio patrón para algo, manda el del repo.
 **Proyecto existente que no sigue esto (API Go heredada):** `go-hexagonal-audit` mide cuánto se aparta (solo lectura, informe con IDs) y `go-hexagonal-rework` lo adapta por rodajas, sin reescribir. Nunca copies el esqueleto encima de un proyecto vivo. Si `skill://go-hexagonal-audit` o `skill://go-hexagonal-rework` no resuelven (skill instalada hace un momento), léelas por ruta: `~/.omp/agent/skills/go-hexagonal-<audit|rework>/SKILL.md`, o `skill/go-hexagonal-<audit|rework>/SKILL.md` en el repo de la plantilla. No audites «a mano» ignorándolas.
 

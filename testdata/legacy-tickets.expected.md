@@ -1,6 +1,6 @@
 # Answer key for `testdata/legacy-tickets`
 
-Violations planted on purpose in the legacy fixture, with the rule of `go-hexagonal-api` each one breaks.
+Violations planted on purpose in the legacy fixture, with the rule of `hexagonal-api` each one breaks.
 It lives outside the fixture directory so a copy of the fixture does not carry the answers. Used to score
 `go-hexagonal-audit` (did it find them?) and `go-hexagonal-rework` (did the project get better without breaking?).
 

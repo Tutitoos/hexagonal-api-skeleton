@@ -1,6 +1,6 @@
 # Hexagonal API skeleton (Go · Gin · GraphQL/gqlgen · PostgreSQL · CQRS)
 
-Reference implementation of the `go-hexagonal-api` skill. One bounded context (`mooc`) with two aggregates
+Reference implementation of the `hexagonal-api` skill. One bounded context (`mooc`) with two aggregates
 (`Course`, `Author`), verified end to end: `make generate lint test` is green and the running service was
 exercised against a real PostgreSQL.
 
@@ -74,7 +74,7 @@ propose a change under `openspec/changes/<name>/` (deltas: ADDED/MODIFIED/REMOVE
 This repository is a GitHub **template**:
 
 ```sh
-gh repo create <owner>/<name> --template Tutitoos/hexagonal-api-skeleton --private --clone && cd <name>
+gh repo create <owner>/<name> --template Tutitoos/hexagonal-api --private --clone && cd <name>
 ```
 
 Then rename the module:
@@ -91,25 +91,25 @@ Then rename `mooc`/`Course`/`Author` to your domain and delete what you do not n
 
 | Skill | Use it to |
 |---|---|
-| `skill/go-hexagonal-api` | write new Go APIs or add code: the conventions this skeleton implements (rules, structure, checklist, common mistakes) |
+| `skill/hexagonal-api` | write new Go APIs or add code: the conventions this skeleton implements (rules, structure, checklist, common mistakes) |
 | `skill/go-hexagonal-audit` | measure how far an existing Go project is from those conventions. Read-only; report with stable IDs, `file:line`, severity and effort |
 | `skill/go-hexagonal-rework` | adapt an existing project in small green steps from the audit: security first, characterization tests, vertical slices, no contract changes without approval |
 
 Install them once per machine so coding agents follow them in any project:
 
 ```sh
-git clone https://github.com/Tutitoos/hexagonal-api-skeleton ~/src/hexagonal-api-skeleton
+git clone https://github.com/Tutitoos/hexagonal-api ~/src/hexagonal-api
 mkdir -p ~/.omp/agent/skills
-for s in go-hexagonal-api go-hexagonal-audit go-hexagonal-rework; do
-  ln -s ~/src/hexagonal-api-skeleton/skill/$s ~/.omp/agent/skills/$s   # omp
+for s in hexagonal-api go-hexagonal-audit go-hexagonal-rework; do
+  ln -s ~/src/hexagonal-api/skill/$s ~/.omp/agent/skills/$s   # omp
 done
 # or per project, for agents that read .agents/skills:
-#   ln -s ~/src/hexagonal-api-skeleton/skill/<skill> <project>/.agents/skills/<skill>
+#   ln -s ~/src/hexagonal-api/skill/<skill> <project>/.agents/skills/<skill>
 ```
 
 `testdata/legacy-tickets/` is a synthetic legacy API with planted violations and `testdata/legacy-tickets.expected.md` is its answer key; it is a separate module, ignored by the root build, lint and CI. Use it to re-test the audit and rework skills after changing them.
 
-Use a symlink, not a copy: this repository is the only copy of the skills, so `git pull` updates them everywhere. The skill points back to this repository as the source of truth for the code. When you change a rule, change `skill/go-hexagonal-api/SKILL.md` and the code in the same commit.
+Use a symlink, not a copy: this repository is the only copy of the skills, so `git pull` updates them everywhere. The skill points back to this repository as the source of truth for the code. When you change a rule, change `skill/hexagonal-api/SKILL.md` and the code in the same commit.
 
 ## Gotchas found while building it
 
