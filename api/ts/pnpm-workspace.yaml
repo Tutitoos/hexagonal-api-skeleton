@@ -1,0 +1,6 @@
+# Install scripts of transitive packages are denied: ssh2/cpu-features are optional native speedups of
+# testcontainers, protobufjs only runs a postinstall check. Nothing here needs them.
+allowBuilds:
+  cpu-features: false
+  protobufjs: false
+  ssh2: false

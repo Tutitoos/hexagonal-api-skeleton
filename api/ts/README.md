@@ -48,7 +48,7 @@ testdata/           a deliberately bad legacy API and the answer key the audit s
 
 - Dependencies are pinned to releases older than pnpm 12's `minimumReleaseAge` (one day): a frozen install in Docker/CI fails on fresher ones. Bump after they age.
 - The OpenTelemetry packages must come from one consistent line (3.x here); mixing 2.x SDKs with API 1.10 gives unmet peers.
-- pnpm writes a `pnpm-workspace.yaml` on install; it is not part of the project.
+- pnpm 12 fails a frozen install on unreviewed dependency build scripts; `pnpm-workspace.yaml` denies the three transitive ones (`allowBuilds`). A new one needs a decision there.
 - In Vitest, a bare `graphql` import can resolve to a second copy next to graphql-yoga, which breaks `instanceof`; the GraphQL adapter imports `graphql/index.js` to share the instance.
 - The gate only sees static imports; a dynamic `import()` is invisible to it.
 - Integration tests need Docker (`DOCKER_HOST=unix://…` for a non-standard socket); `SHORT=1 pnpm test` skips them.
