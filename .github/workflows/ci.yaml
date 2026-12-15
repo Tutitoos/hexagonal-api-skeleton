@@ -5,13 +5,17 @@ on:
     branches: [main]
 
 jobs:
-  check:
+  api-go:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api/go
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version-file: api/go/go.mod
+          cache-dependency-path: api/go/go.sum
       - name: Generated code is up to date
         run: |
           go generate ./...
@@ -19,6 +23,7 @@ jobs:
       - uses: golangci/golangci-lint-action@v8   # runs depguard architecture rules
         with:
           version: latest
+          working-directory: api/go
       - name: OpenSpec specs are valid
         run: npx -y @fission-ai/openspec@latest validate --all --strict --no-interactive
       - name: Test (integration tests use Docker, available on ubuntu-latest)
