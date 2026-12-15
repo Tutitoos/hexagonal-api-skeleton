@@ -92,11 +92,13 @@ Then rename `mooc`/`Course`/`Author` to your domain and delete what you do not n
 `skill/go-hexagonal-api/SKILL.md` holds the conventions this skeleton implements (rules, structure, checklist, common mistakes). Install it once per machine so coding agents follow it in any project:
 
 ```sh
-mkdir -p ~/.omp/agent/skills && cp -R skill/go-hexagonal-api ~/.omp/agent/skills/   # omp
-# or per project, for agents that read .agents/skills:  cp -R skill/go-hexagonal-api <project>/.agents/skills/
+git clone https://github.com/Tutitoos/hexagonal-api-skeleton ~/src/hexagonal-api-skeleton
+mkdir -p ~/.omp/agent/skills && ln -s ~/src/hexagonal-api-skeleton/skill/go-hexagonal-api ~/.omp/agent/skills/go-hexagonal-api   # omp
+# or per project, for agents that read .agents/skills:
+#   ln -s ~/src/hexagonal-api-skeleton/skill/go-hexagonal-api <project>/.agents/skills/go-hexagonal-api
 ```
 
-The skill points back to this repository as the source of truth for the code. When you change a rule, change `skill/go-hexagonal-api/SKILL.md` in the same commit.
+Use a symlink, not a copy: this repository is the only copy of the skill, so `git pull` updates it everywhere. The skill points back to this repository as the source of truth for the code. When you change a rule, change `skill/go-hexagonal-api/SKILL.md` and the code in the same commit.
 
 ## Gotchas found while building it
 

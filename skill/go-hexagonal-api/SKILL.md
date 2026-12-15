@@ -1,19 +1,11 @@
 ---
 name: go-hexagonal-api
 description: "Use when creating, extending or reviewing a Go backend API (new project, new GraphQL query/mutation/resolver, new use case, repository, domain event, outbox, bootstrap/DI, JWT auth, OpenTelemetry traces/metrics, MCP server/tools for AI agents, OpenSpec specs, tests, folder layout, architecture lint) that must follow hexagonal architecture / ports and adapters / DDD / CQRS in the CodelyTV style with Gin, GraphQL (gqlgen) and PostgreSQL (pgx)."
-x-omp-provenance:
-  generator: manage_skill
-  created: 2026-12-15T11:03:18.041Z
-  updated: 2026-12-15T11:03:18.041Z
-  sessions:
-    - 01a2793e-106c-775b-872a-e962b0ed6ff2
-  projects:
-    - /tmp
 ---
 
 # Go Hexagonal API (estilo CodelyTV)
 
-Convención del equipo para APIs Go: hexagonal + CQRS + GraphQL. Hay un **esqueleto verificado**, fuente de verdad: https://github.com/Tutitoos/hexagonal-api-skeleton (repo **plantilla**, privado). Compila, `make lint test` pasa (incl. Postgres real con testcontainers) y se probó de extremo a extremo. Si junto a este fichero existe `skeleton/`, es una copia local del mismo (puede ir por detrás del repo); si no, clónalo para leer los patrones: `gh repo clone Tutitoos/hexagonal-api-skeleton /tmp/hexagonal-api-skeleton`.
+Convención del equipo para APIs Go: hexagonal + CQRS + GraphQL. Hay un **esqueleto verificado**, fuente de verdad: https://github.com/Tutitoos/hexagonal-api-skeleton (repo **plantilla**, público). Compila, `make lint test` pasa (incl. Postgres real con testcontainers) y se probó de extremo a extremo. Esta skill vive en ese repo (`skill/go-hexagonal-api/SKILL.md`): no hay otra copia. Para leer los patrones, clónalo: `gh repo clone Tutitoos/hexagonal-api-skeleton /tmp/hexagonal-api-skeleton` (o, si ya trabajas dentro de una copia, lee el código directamente).
 
 **Proyecto nuevo:** `gh repo create <owner>/<nombre> --template Tutitoos/hexagonal-api-skeleton --private --clone`, luego renombrar el módulo y el dominio (receta en el `README.md` del esqueleto, sección «Use as a starting point») y verificar con `go generate ./... && go mod tidy && make lint test-short specs`. Borra lo que no uses (§2).
 **Código nuevo en un proyecto existente:** leer primero el patrón equivalente del esqueleto y repetirlo. Si el repo ya tiene su propio patrón para algo, manda el del repo.
@@ -85,7 +77,7 @@ Antes de añadir nada, decide con esta tabla. **Obligatorio siempre**: capas y d
 
 ## 5. Infraestructura
 
-**GraphQL** (`platform/graphql`): ver `skeleton/internal/platform/graphql/`.
+**GraphQL** (`platform/graphql`): ver `internal/platform/graphql/` del esqueleto.
 - Schema-first, un `.graphqls` por recurso. `go generate ./...` (gqlgen se ejecuta **desde su directorio**); commit del generado; CI falla si deja diff. Nunca editar `generated/`; helpers en `resolver.go` (gqlgen borra funciones sueltas de `*.resolvers.go`).
 - Tipos GraphQL ⇒ read models (`models:` en `gqlgen.yml`), nunca agregados ni filas SQL.
 - Resolver fino: input → Command/Query → bus → mapear. Mutation devuelve payload mínimo (`{ id }`); nada de lógica ni BD.
@@ -201,7 +193,7 @@ Código:
 
 ## 10. Gotchas verificados construyendo el esqueleto
 
-Ver la lista en `skeleton/README.md` (globs de depguard: `dir/**/*.go` no cubre los ficheros directos de `dir`, hay que añadir `dir/*.go` y **plantar un import prohibido** para comprobar que la regla dispara; SDK de MCP: fallo de tool = resultado, stateless, contexto de la petición llega a la tool, gqlgen y cwd, helpers borrados, `flag.Parse` en `TestMain`, `DOCKER_HOST`, versión de golangci-lint ≥ `go.mod`, depguard mudo si no compila, relay con evento venenoso, modelo de auth y `APP_JWTSECRET`, otelpgx sin span padre, orden de cierre de telemetría y pool, APIs de OTel deprecadas).
+Ver la lista en el `README.md` del esqueleto, sección «Gotchas» (globs de depguard: `dir/**/*.go` no cubre los ficheros directos de `dir`, hay que añadir `dir/*.go` y **plantar un import prohibido** para comprobar que la regla dispara; SDK de MCP: fallo de tool = resultado, stateless, contexto de la petición llega a la tool, gqlgen y cwd, helpers borrados, `flag.Parse` en `TestMain`, `DOCKER_HOST`, versión de golangci-lint ≥ `go.mod`, depguard mudo si no compila, relay con evento venenoso, modelo de auth y `APP_JWTSECRET`, otelpgx sin span padre, orden de cierre de telemetría y pool, APIs de OTel deprecadas).
 
 ## Fuentes
 
