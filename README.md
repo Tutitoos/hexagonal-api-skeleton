@@ -71,6 +71,14 @@ propose a change under `openspec/changes/<name>/` (deltas: ADDED/MODIFIED/REMOVE
 
 ## Use as a starting point
 
+This repository is a GitHub **template**:
+
+```sh
+gh repo create <owner>/<name> --template Tutitoos/hexagonal-api-skeleton --private --clone && cd <name>
+```
+
+Then rename the module:
+
 ```sh
 OLD=github.com/example/hexagonal-api-skeleton; NEW=github.com/acme/orders
 find . -type f \( -name '*.go' -o -name '*.yml' -o -name go.mod \) -exec sed -i.bak "s#$OLD#$NEW#g" {} + && find . -name '*.bak' -delete
@@ -78,6 +86,17 @@ go generate ./... && go mod tidy && make lint test-short
 ```
 
 Then rename `mooc`/`Course`/`Author` to your domain and delete what you do not need.
+
+## The team skill
+
+`skill/go-hexagonal-api/SKILL.md` holds the conventions this skeleton implements (rules, structure, checklist, common mistakes). Install it once per machine so coding agents follow it in any project:
+
+```sh
+mkdir -p ~/.omp/agent/skills && cp -R skill/go-hexagonal-api ~/.omp/agent/skills/   # omp
+# or per project, for agents that read .agents/skills:  cp -R skill/go-hexagonal-api <project>/.agents/skills/
+```
+
+The skill points back to this repository as the source of truth for the code. When you change a rule, change `skill/go-hexagonal-api/SKILL.md` in the same commit.
 
 ## Gotchas found while building it
 
