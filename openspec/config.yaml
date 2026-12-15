@@ -4,7 +4,7 @@ skillsScope: project
 context: |
   Go API in hexagonal architecture (CodelyTV style) with CQRS, Gin, GraphQL (gqlgen, schema-first), PostgreSQL (pgx).
   Fixed stack: do not propose alternatives to it. Specs describe observable behavior (GraphQL contract, error codes,
-  telemetry names), never internal types or file layout. Architecture rules live in the hexagonal-api skill
+  telemetry names), never internal types or file layout. Architecture rules live in the go-hexagonal-api skill
   and are enforced by depguard, not by specs.
   Code and comments are in English.
 
