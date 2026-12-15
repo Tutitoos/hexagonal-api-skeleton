@@ -74,7 +74,7 @@ propose a change under `openspec/changes/<name>/` (deltas: ADDED/MODIFIED/REMOVE
 This repository is a GitHub **template**:
 
 ```sh
-gh repo create <owner>/<name> --template Tutitoos/hexagonal-api --private --clone && cd <name>
+gh repo create <owner>/<name> --template Tutitoos/go-hexagonal-api --private --clone && cd <name>
 ```
 
 Then rename the module:
@@ -98,13 +98,13 @@ Then rename `mooc`/`Course`/`Author` to your domain and delete what you do not n
 Install them once per machine so coding agents follow them in any project:
 
 ```sh
-git clone https://github.com/Tutitoos/hexagonal-api ~/src/hexagonal-api
+git clone https://github.com/Tutitoos/go-hexagonal-api ~/src/go-hexagonal-api
 mkdir -p ~/.omp/agent/skills
 for s in go-hexagonal-api go-hexagonal-audit go-hexagonal-rework; do
-  ln -s ~/src/hexagonal-api/skill/$s ~/.omp/agent/skills/$s   # omp
+  ln -s ~/src/go-hexagonal-api/skill/$s ~/.omp/agent/skills/$s   # omp
 done
 # or per project, for agents that read .agents/skills:
-#   ln -s ~/src/hexagonal-api/skill/<skill> <project>/.agents/skills/<skill>
+#   ln -s ~/src/go-hexagonal-api/skill/<skill> <project>/.agents/skills/<skill>
 ```
 
 `testdata/legacy-tickets/` is a synthetic legacy API with planted violations and `testdata/legacy-tickets.expected.md` is its answer key; it is a separate module, ignored by the root build, lint and CI. Use it to re-test the audit and rework skills after changing them.

@@ -7,7 +7,7 @@ description: "Use when asked to adapt, migrate, refactor or fix an existing Go A
 
 **Estrangulamiento por rodajas verticales. Nunca reescritura ni copiar la plantilla encima. Cada paso es un commit que compila, pasa `go vet`, tests y lint, y conserva el comportamiento salvo lo que el paso declara y el usuario aprobó.**
 
-Lee `go-hexagonal-api` (las reglas) y parte del informe de `go-hexagonal-audit` (IDs `E C A S D O T X`). Sin informe, haz primero la auditoría. La plantilla `Tutitoos/hexagonal-api` es **referencia**: clónala en `/tmp` y copia un patrón concreto (`kit/`, `errcode`, un handler) solo cuando un paso lo necesite.
+Lee `go-hexagonal-api` (las reglas) y parte del informe de `go-hexagonal-audit` (IDs `E C A S D O T X`). Sin informe, haz primero la auditoría. La plantilla `Tutitoos/go-hexagonal-api` es **referencia**: clónala en `/tmp` y copia un patrón concreto (`kit/`, `errcode`, un handler) solo cuando un paso lo necesite.
 
 ## 0. Antes de empezar
 
