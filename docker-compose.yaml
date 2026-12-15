@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  # docker compose --profile observability up: the API exports OTLP to this collector (see deploy/otel-collector.yaml).
+  otel-collector:
+    profiles: ["observability"]
+    image: otel/opentelemetry-collector:0.167.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./deploy/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+    ports: ["4317:4317"]
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: local            # enables /playground and introspection; use "production" elsewhere
+      APP_DBHOST: postgres
+      APP_DBMIGRATE: "true"
+      # APP_ENV=local falls back to an insecure dev JWT secret. Outside local set APP_JWTSECRET (>= 32 bytes).
+      # Telemetry is off unless enabled. With `--profile observability`, set these two:
+      #   APP_OTELENABLED: "true"
+      #   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+    ports: ["8080:8080"]

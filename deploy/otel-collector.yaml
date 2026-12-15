@@ -1,0 +1,20 @@
+# Local OpenTelemetry Collector: receives OTLP from the API and prints it. Replace the `debug` exporter with
+# your backend (Tempo, Jaeger, Prometheus remote write, a vendor...) in real environments.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+exporters:
+  debug:
+    verbosity: detailed
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [debug]
+    metrics:
+      receivers: [otlp]
+      exporters: [debug]

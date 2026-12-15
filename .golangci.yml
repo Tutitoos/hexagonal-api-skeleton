@@ -1,0 +1,85 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: standard
+  enable:
+    - depguard   # enforces the hexagonal dependency rules below
+    - errorlint  # %w / errors.Is / errors.As instead of == and type assertions
+    - misspell
+  settings:
+    depguard:
+      rules:
+        # Domain (internal/*.go): only stdlib, uuid and kit. Any new infra library is denied by default.
+        domain:
+          list-mode: strict
+          files:
+            - "**/internal/*.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/google/uuid
+            - github.com/example/hexagonal-api-skeleton/kit
+        # Application (use-case packages): domain and kit only. Never platform or infra libraries.
+        application:
+          list-mode: lax
+          files:
+            - "**/internal/creating/*.go"
+            - "**/internal/registering/*.go"
+            - "**/internal/finding/*.go"
+            - "**/internal/increasing/*.go"
+            - "!$test"
+          deny:
+            - pkg: github.com/example/hexagonal-api-skeleton/internal/platform
+              desc: application must not depend on infrastructure; depend on a port declared in the domain or the use case
+            - pkg: github.com/gin-gonic/gin
+              desc: HTTP belongs to platform/server
+            - pkg: github.com/99designs/gqlgen
+              desc: GraphQL belongs to platform/graphql
+            - pkg: github.com/jackc/pgx
+              desc: SQL belongs to platform/storage
+            - pkg: github.com/golang-jwt
+              desc: tokens are verified in platform/auth; application only reads kit/auth.Principal
+            - pkg: go.opentelemetry.io
+              desc: application is instrumented by decorators in platform/telemetry; it must not import OpenTelemetry
+        # kit: contracts only.
+        kit:
+          list-mode: strict
+          files:
+            - "**/kit/**/*.go"
+            - "!$test"
+            - "!**/*mocks/*.go"
+          allow:
+            - $gostd
+            - github.com/google/uuid
+        # GraphQL and HTTP adapters talk to the buses, never to storage.
+        primary-adapters:
+          list-mode: lax
+          files:
+            - "**/internal/platform/graphql/**/*.go"
+            - "**/internal/platform/server/**/*.go"
+            - "!$test"
+          deny:
+            - pkg: github.com/example/hexagonal-api-skeleton/internal/platform/storage
+              desc: resolvers and handlers must go through the command/query buses
+            - pkg: github.com/jackc/pgx
+              desc: resolvers and handlers must not touch SQL
+        # Storage adapter does not know the transports.
+        secondary-adapters:
+          list-mode: lax
+          files:
+            - "**/internal/platform/storage/**/*.go"
+            - "!$test"
+          deny:
+            - pkg: github.com/gin-gonic/gin
+              desc: storage must not know HTTP
+            - pkg: github.com/99designs/gqlgen
+              desc: storage must not know GraphQL
+            - pkg: github.com/example/hexagonal-api-skeleton/internal/platform/graphql
+              desc: storage must not know the transports
+  exclusions:
+    generated: lax
+    paths:
+      - mocks

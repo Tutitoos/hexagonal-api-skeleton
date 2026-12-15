@@ -1,0 +1,31 @@
+schema:
+  - schema/*.graphqls
+
+exec:
+  filename: generated/generated.go
+  package: generated
+
+model:
+  filename: model/models_gen.go
+  package: model
+
+resolver:
+  layout: follow-schema
+  dir: resolver
+  package: resolver
+  filename_template: "{name}.resolvers.go"
+
+# Types are bound to the application read models, never to aggregates or SQL rows.
+autobind: []
+models:
+  ID:
+    model:
+      - github.com/99designs/gqlgen/graphql.ID
+      - github.com/99designs/gqlgen/graphql.String
+  Course:
+    model: github.com/example/hexagonal-api-skeleton/internal/finding.CourseResponse
+    fields:
+      author:
+        resolver: true
+  Author:
+    model: github.com/example/hexagonal-api-skeleton/internal/finding.AuthorResponse
