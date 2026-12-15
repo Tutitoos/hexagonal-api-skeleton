@@ -73,7 +73,7 @@ Pregunta (o, si no puedes preguntar porque ejecutas sin interacción, **no hagas
 
 ## 4. Entrega
 
-**Obligatorio: nueva auditoría** (la skill `go-hexagonal-audit` completa sobre el estado final, no un vistazo) y la tabla de recuentos por severidad **antes → después**. Sin esa tabla no hay entrega.
+**Obligatorio: nueva auditoría, ejecutada por ti en esta misma sesión** (no la dejes a «otro encargo» ni esperes a otro agente: sin ella no hay entrega) (la skill `go-hexagonal-audit` completa sobre el estado final, no un vistazo) y la tabla de recuentos por severidad **antes → después**. Sin esa tabla no hay entrega.
 
 Resumen con: pasos hechos (ID ⇒ commit), **cambios de comportamiento** (lista), decisiones pendientes, la tabla antes/después, qué no se hizo. Sin «todo adaptado» si quedan pendientes.
 

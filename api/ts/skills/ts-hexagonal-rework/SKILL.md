@@ -77,7 +77,7 @@ Pregunta (o, si ejecutas sin interacción, **no hagas el cambio**, anótalo como
 
 ## 4. Entrega
 
-**Obligatorio: nueva auditoría** (la skill `ts-hexagonal-audit` completa sobre el estado final, no un vistazo) y la tabla de recuentos por severidad **antes → después**. Sin esa tabla no hay entrega. Un hallazgo cuyo arreglo no pudiste ejecutar (CI no lanzado, imagen no construida) se cuenta como **sin verificar**, no como resuelto.
+**Obligatorio: nueva auditoría, ejecutada por ti en esta misma sesión** (la skill `ts-hexagonal-audit` completa sobre el estado final, no un vistazo; no la dejes a «otro encargo» ni esperes a otro agente: sin ella no hay entrega) y la tabla de recuentos por severidad **antes → después**. Sin esa tabla no hay entrega. Un hallazgo cuyo arreglo no pudiste ejecutar (CI no lanzado, imagen no construida) se cuenta como **sin verificar**, no como resuelto.
 
 **Si no llegaste a ejecutar la auditoría completa, la entrega no está terminada**: dilo en la primera línea del resumen y no la cierres como hecha. Los recuentos «antes → después» salen de esa auditoría, no de unos cuantos `grep`.
 

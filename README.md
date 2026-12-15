@@ -6,7 +6,7 @@ Verified reference skeletons for common kinds of projects, each with the agent s
 |---|---|---|
 | [`api/go`](api/go) | Hexagonal API: Go, Gin, GraphQL, PostgreSQL, CQRS, JWT, OpenTelemetry, optional MCP | done, CI green |
 | [`api/ts`](api/ts) | The same API conventions in TypeScript: Hono, graphql-yoga, pg, jose, OpenTelemetry, MCP | done, CI green |
-| `api/rust` | the same API conventions in Rust | planned |
+| [`api/rust`](api/rust) | The same API conventions in Rust: Axum, async-graphql, sqlx, tracing/OpenTelemetry, rmcp; the architecture is the Cargo workspace | done, CI pending |
 | [`worker/go`](worker/go) | Durable job worker: leases, bounded pool, retries, quota, cancellation, swappable sources, fail-closed config | done, CI green |
 | [`frontend/ts`](frontend/ts) | Feature-first frontend: React Router framework mode, Vite, zod, Tailwind, server-authoritative auth, architecture gate | done, CI green |
 | `mobile/{swift,kotlin,flutter}` | mobile apps | planned |
@@ -26,6 +26,9 @@ done
 for s in ts-hexagonal-api ts-hexagonal-audit ts-hexagonal-rework; do
   ln -s ~/src/open-lintel/api/ts/skills/$s ~/.omp/agent/skills/$s
 done
+for s in rust-hexagonal-api rust-hexagonal-audit rust-hexagonal-rework; do
+  ln -s ~/src/open-lintel/api/rust/skills/$s ~/.omp/agent/skills/$s
+done
 for s in ts-frontend ts-frontend-audit ts-frontend-rework; do
   ln -s ~/src/open-lintel/frontend/ts/skills/$s ~/.omp/agent/skills/$s
 done
@@ -36,6 +39,6 @@ done
 
 ## Adding a stack
 
-A stack is done when its skeleton passes its own lint and tests in CI, its three skills have been run by an agent against a fixture with a known answer key, and the skills' misses have been fixed. `api/go/testdata/`, `api/ts/testdata/`, `frontend/ts/testdata/` and `worker/go/testdata/` show the fixture and answer key.
+A stack is done when its skeleton passes its own lint and tests in CI, its three skills have been run by an agent against a fixture with a known answer key, and the skills' misses have been fixed. `api/go/testdata/`, `api/ts/testdata/`, `api/rust/testdata/`, `frontend/ts/testdata/` and `worker/go/testdata/` show the fixture and answer key.
 
 The skeletons are derived from patterns, not copied from any product: no code, guides or names of private projects are included.

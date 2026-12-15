@@ -101,7 +101,7 @@ Qué bloquea una migración incremental: …  (no un porcentaje de «cumplimient
 ## Siguiente paso: `go-hexagonal-rework`
 ```
 
-- Un ID del catálogo por incidencia; si se repite en varios sitios, una fila con todos los `fichero:línea`.
+- **Una fila por ID del catálogo**, no una por ruta ni por operación: si el mismo ID aparece en varios sitios (p. ej. S1 en cuatro rutas), una sola fila con todos los `fichero:línea` y todas las reproducciones. Los recuentos cuentan filas, así que repetir el ID infla la severidad.
 - **Los recuentos del resumen se cuentan de la tabla, fila a fila, al terminar.** Escribe la tabla primero y el resumen después.
 - **`Depende de`:** los `S*` y `A4`/`D4` se arreglan **en el sitio** y no dependen de ningún `C*`/`E*` (déjalo en `—`); solo pueden depender de otro `S*`. El orden de rodajas lo da el rework, no el informe.
 - **Ya cumple** no puede estar vacío: lo correcto también se mantiene. **Lo que cumple no es un hallazgo:** no abras fila (ni D1, ni O1…) para algo que ya está bien; va en «Ya cumple». Un residuo suelto (un `log.Print` que queda en un proyecto que ya usa `slog`) es una fila `O2` de severidad baja, no un fallo de la regla en general.

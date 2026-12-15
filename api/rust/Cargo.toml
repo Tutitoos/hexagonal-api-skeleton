@@ -1,0 +1,97 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+# Latest stable releases on crates.io (no pre-releases). Cargo.lock pins the exact versions.
+# Adapter crates (storage, graphql, server, mcp, telemetry) declare their own stack when they are added.
+[workspace.dependencies]
+# Workspace crates.
+kit = { path = "crates/kit" }
+domain = { path = "crates/domain" }
+application = { path = "crates/application" }
+testkit = { path = "crates/testkit" }
+errcode = { path = "crates/errcode" }
+bus = { path = "crates/bus" }
+graphql = { path = "crates/graphql" }
+auth = { path = "crates/jwt" }
+mcp = { path = "crates/mcp" }
+server = { path = "crates/server" }
+storage = { path = "crates/storage" }
+telemetry = { path = "crates/telemetry" }
+
+async-graphql = { version = "7.2.1", default-features = false }
+async-trait = "0.1.92"
+reqwest = { version = "0.13.5", default-features = false }
+axum = { version = "0.8.9", default-features = false }
+futures-util = { version = "0.3.34", default-features = false }
+http = "1.6.0"
+hyper = { version = "1.13.1", default-features = false }
+hyper-util = { version = "0.1.22", default-features = false }
+jsonwebtoken = { version = "12.0.0", default-features = false, features = ["rust_crypto"] }
+opentelemetry = "0.33.1"
+opentelemetry-otlp = { version = "0.33.1", default-features = false, features = ["http-proto", "reqwest-blocking-client", "trace", "metrics"] }
+opentelemetry-stdout = "0.33.2"
+opentelemetry_sdk = "0.33.1"
+rmcp = { version = "3.15.0", default-features = false, features = ["macros", "server", "transport-streamable-http-server"] }
+schemars = "1.2.3"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sse-stream = "0.2.4"
+sqlx = { version = "0.9.1", default-features = false, features = ["derive", "json", "postgres", "runtime-tokio", "time", "tls-rustls-ring-webpki"] }
+thiserror = "2.0.21"
+testcontainers = "0.29.2"
+testcontainers-modules = { version = "0.16.0", features = ["postgres"] }
+time = "0.3.55"
+tokio = { version = "1.54.2", default-features = false }
+tokio-util = { version = "0.7.20", default-features = false }
+tower = { version = "0.5.3", default-features = false }
+tower-http = { version = "0.7.1", default-features = false }
+tracing = "0.1.45"
+tracing-opentelemetry = { version = "0.34.0", default-features = false }
+tracing-subscriber = { version = "0.3.24", default-features = false }
+uuid = { version = "1.29.3", default-features = false }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+# Denied outside tests: clippy.toml relaxes them inside test code.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+# Pedantic subset.
+cast_lossless = "warn"
+cast_possible_truncation = "warn"
+cast_possible_wrap = "warn"
+cast_sign_loss = "warn"
+cloned_instead_of_copied = "warn"
+doc_markdown = "warn"
+enum_glob_use = "warn"
+explicit_iter_loop = "warn"
+if_not_else = "warn"
+ignored_unit_patterns = "warn"
+implicit_clone = "warn"
+inconsistent_struct_constructor = "warn"
+items_after_statements = "warn"
+manual_let_else = "warn"
+map_unwrap_or = "warn"
+match_same_arms = "warn"
+match_wildcard_for_single_variants = "warn"
+needless_pass_by_value = "warn"
+redundant_closure_for_method_calls = "warn"
+semicolon_if_nothing_returned = "warn"
+single_match_else = "warn"
+uninlined_format_args = "warn"
+unnested_or_patterns = "warn"
+unused_async = "warn"
+unused_self = "warn"
+used_underscore_binding = "warn"
+wildcard_imports = "warn"

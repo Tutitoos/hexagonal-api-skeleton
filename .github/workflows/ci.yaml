@@ -57,6 +57,27 @@ jobs:
       - name: Test (integration tests use Docker, available on ubuntu-latest)
         run: pnpm test
 
+  api-rust:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api/rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.0
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: api/rust
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: OpenSpec specs are valid
+        run: npx -y @fission-ai/openspec@latest validate --all --strict --no-interactive
+      - name: Test (integration tests use Docker, available on ubuntu-latest)
+        run: cargo test --workspace --locked
+
   worker-go:
     runs-on: ubuntu-latest
     defaults:

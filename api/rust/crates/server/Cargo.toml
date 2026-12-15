@@ -1,0 +1,30 @@
+[package]
+name = "server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+graphql.workspace = true
+kit.workspace = true
+axum = { workspace = true, features = ["json", "matched-path"] }
+futures-util.workspace = true
+hyper = { workspace = true, features = ["http1", "server"] }
+hyper-util = { workspace = true, features = ["http1", "server-graceful", "service", "tokio"] }
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["macros", "net", "rt", "sync", "time"] }
+tower-http = { workspace = true, features = ["catch-panic"] }
+tracing.workspace = true
+
+[dev-dependencies]
+application.workspace = true
+async-trait.workspace = true
+bus.workspace = true
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt"] }
+tower = { workspace = true, features = ["util"] }
+tracing-subscriber = { workspace = true, features = ["fmt"] }
+
+[lints]
+workspace = true
