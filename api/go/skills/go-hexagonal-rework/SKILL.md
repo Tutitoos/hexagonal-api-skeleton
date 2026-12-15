@@ -33,6 +33,8 @@ Lee `go-hexagonal-api` (las reglas) y parte del informe de `go-hexagonal-audit` 
 
 Por cada `S*`: **test que reproduce el fallo (rojo) → arreglo mínimo sin reestructurar (verde) → commit `rework(S1): …`**. **Un commit = un ID**: S1, S2, S3… son commits distintos, aunque toquen el mismo fichero. No muevas código para arreglarlo. Estos pasos **cambian comportamiento a propósito**: antes de empezar, escribe la lista «qué dejará de funcionar» (por ejemplo «un cliente ya no podrá borrar tickets ajenos») y dásela al usuario en el resumen. Si un arreglo exige migrar datos (contraseñas en claro ⇒ hash), implementa la verificación compatible (comprobar hash y, si no lo es, comparar y re-guardar con hash al iniciar sesión) o deja la migración como decisión pendiente. Nunca bloquees a usuarios existentes sin decirlo.
 
+**S3 con tokens emitidos por otro sistema** (otro servicio, el backend Node que se está sustituyendo): endurecer la verificación (`exp`, `iss`, `aud`, `sub` obligatorios, algoritmo fijado) invalida los tokens que ese emisor ya firma sin esos claims. Antes del arreglo, inspecciona un token real del emisor (decodifica el payload) y escribe qué claims trae; exige solo los que trae hoy, y lista el resto («el emisor no pone `aud`») como acción del propietario del emisor o decisión pendiente. Nunca rompas el login de los clientes existentes por cumplir la regla.
+
 ### Paso 2: tests de caracterización
 
 Antes de tocar una rodaja: tests a nivel HTTP por las rutas actuales que fijan **lo que hace hoy** (códigos de estado, JSON, reglas), con aislamiento propio. No borres ni reescribas los tests existentes; solo los sustituyes por otros iguales o más fuertes. Si el heredado falla por estado global, aíslalo sin cambiar lo que comprueba.

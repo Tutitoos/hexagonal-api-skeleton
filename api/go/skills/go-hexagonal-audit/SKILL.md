@@ -11,7 +11,7 @@ Las reglas viven en `go-hexagonal-api`: léela antes (§1 estructura, §4 aplica
 
 ## 1. Inventario (un minuto)
 
-`go.mod` (módulo, versión de Go), árbol de paquetes (`go list ./...`), rutas HTTP expuestas, `git status` y último commit, librerías de HTTP/BD/JWT. Estado de partida: `go build ./... && go vet ./... && go test ./...` y `golangci-lint run ./...` **sin tocar su configuración**; anota el resultado tal cual.
+`go.mod` (módulo, versión de Go), árbol de paquetes (`go list ./...`), rutas HTTP expuestas, `git status` y último commit, librerías de HTTP/BD/JWT. **Cuenta los paquetes y las rutas y escribe los totales en el informe** («80 paquetes, 583 rutas»): sin el total, un recuento de hallazgos no se puede valorar. Estado de partida: `go build ./... && go vet ./... && go test ./...` (la **suite completa**, no un subconjunto) y `golangci-lint run ./...` con la configuración que tenga el proyecto; si no tiene `.golangci.yml`, con la **configuración por defecto de golangci-lint**. Anota el resultado tal cual y, si algo no se ejecutó (tests que necesitan BD, p. ej.), di cuál y por qué.
 
 ## 2. Pase mecánico (lo medible se mide)
 
@@ -35,6 +35,8 @@ Si el proyecto ya tiene `internal/platform/` y un `.golangci.yml` con `depguard`
 ## 3. Pase de criterio: catálogo de hallazgos
 
 Recorre **cada handler/ruta** preguntando quién puede ejecutarla y sobre qué recurso (S1, S2), y cada servicio preguntando dónde está la regla de negocio (C4). Cita siempre la regla de `go-hexagonal-api` (§).
+
+**Con muchas rutas (más de ~30) no se puede leer todo con la misma profundidad, pero «por determinar» no es un resultado.** Ordena las rutas por riesgo (destructivas: `DELETE`/borrados y cambios de estado; las que reciben un id de recurso ajeno; las de usuarios, credenciales, pagos y administración; las públicas con efectos) y **reprodúcelas por orden en una copia de `/tmp`** hasta cubrir las de mayor riesgo (al menos 5–10, o todas si hay menos). Las que no llegues a mirar se listan por nombre en «Qué no comprobé»; nunca se dejan como «por determinar» dentro de la tabla.
 
 | ID | Incumple | Cómo se detecta | Sev. |
 |---|---|---|---|
@@ -95,14 +97,16 @@ Qué bloquea una migración incremental: …  (no un porcentaje de «cumplimient
 ## Ya cumple (el rework lo conserva)
 ## No es hallazgo
 ## Decisiones de producto pendientes (cambian un contrato externo o el comportamiento)
+## Qué no comprobé
 ## Siguiente paso: `go-hexagonal-rework`
 ```
 
 - Un ID del catálogo por incidencia; si se repite en varios sitios, una fila con todos los `fichero:línea`.
 - **Los recuentos del resumen se cuentan de la tabla, fila a fila, al terminar.** Escribe la tabla primero y el resumen después.
 - **`Depende de`:** los `S*` y `A4`/`D4` se arreglan **en el sitio** y no dependen de ningún `C*`/`E*` (déjalo en `—`); solo pueden depender de otro `S*`. El orden de rodajas lo da el rework, no el informe.
-- **Ya cumple** no puede estar vacío: lo correcto también se mantiene.
+- **Ya cumple** no puede estar vacío: lo correcto también se mantiene. **Lo que cumple no es un hallazgo:** no abras fila (ni D1, ni O1…) para algo que ya está bien; va en «Ya cumple». Un residuo suelto (un `log.Print` que queda en un proyecto que ya usa `slog`) es una fila `O2` de severidad baja, no un fallo de la regla en general.
 - **Decisiones de producto**: eliminar/migrar una API REST, cambiar tipos de ID, retirar un login, política de borrado. Nunca las decidas tú.
+- **Qué no comprobé:** rutas que no llegaste a mirar (por nombre), tests que no pudiste ejecutar, la base de datos real y el despliegue. Márcalo; no lo supongas.
 - Guarda el informe en `docs/go-hexagonal-audit.md` **solo si te lo piden**; si no, es tu respuesta final.
 
 ## 6. Qué NO es hallazgo
