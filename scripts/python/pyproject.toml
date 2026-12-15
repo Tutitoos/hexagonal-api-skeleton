@@ -1,0 +1,117 @@
+[project]
+name = "digest"
+version = "0.1.0"
+description = "Order digest batch job: validate orders, summarise them, deliver the digest once. A CLI plus an optional HTTP service over the same core."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "httpx>=0.29.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+]
+
+[project.optional-dependencies]
+service = [
+    "fastapi>=0.168.1",
+    "uvicorn>=0.57.0",
+]
+
+[project.scripts]
+digest = "digest.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["src", "tests", "scripts"]
+# testdata is the deliberately bad legacy fixture; skills are Markdown only.
+extend-exclude = ["testdata", "skills"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # pyflakes
+    "I",       # import order
+    "N",       # naming
+    "UP",      # modern syntax
+    "B",       # bugbear
+    "S",       # bandit: injection, pickle, weak crypto, hardcoded secrets, TLS
+    "SIM",
+    "ASYNC",   # blocking calls inside async code
+    "T20",     # no print outside the CLI
+    "DTZ",     # no naive datetime
+    "PTH",     # pathlib instead of os.path
+    "RUF",
+    "ANN",     # complete annotations
+    "ARG",     # unused arguments
+    "BLE",     # blind except
+    "C4",
+    "FBT",     # boolean traps
+    "G",       # logging format
+    "INP",     # implicit namespace packages
+    "LOG",
+    "PERF",
+    "PIE",
+    "PT",      # pytest style
+    "RET",
+    "RSE",
+    "TID",     # banned and relative imports
+    "TRY",
+    "PLC", "PLE", "PLR", "PLW",
+]
+ignore = [
+    "PLR2004",  # magic values: constants where they carry meaning, literals in tests
+    "TRY003",   # short, specific messages in builtins are the convention; typed errors carry codes
+]
+
+[tool.ruff.lint.per-file-ignores]
+# The CLI is the only module that may print (the gate enforces the same rule on the AST).
+"src/digest/cli.py" = ["T201"]
+"scripts/*" = ["T201", "INP001"]
+"tests/*" = ["S101", "S105", "S106", "S603", "ANN401", "FBT", "PLR0913"]
+# NoState implements the RunState port; the port's arguments are not used by a stateless run.
+"src/digest/adapters/no_state.py" = ["ARG002"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"requests".msg = "Use httpx: requests is not part of this stack."
+
+[tool.ruff.lint.isort]
+known-first-party = ["digest", "tests", "check_architecture"]
+
+[tool.ruff.lint.pylint]
+max-args = 7
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool", "possibly-undefined"]
+plugins = ["pydantic.mypy"]
+mypy_path = ["src", "tests", "scripts"]
+explicit_package_bases = true
+files = ["src", "tests", "scripts"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+filterwarnings = ["error"]

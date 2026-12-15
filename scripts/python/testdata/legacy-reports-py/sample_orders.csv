@@ -1,0 +1,7 @@
+id,customer,amount,currency,status,created_at
+1,alice,1250,EUR,paid,2026-12-01
+2,bob,80000,USD,pending,2026-11-02
+3,alice,990,EUR,paid,2026-12-10
+4,,500,EUR,paid,2026-12-11
+5,carol,-10,USD,refunded,2026-12-12
+6,dave,abc,EUR,paid,2026-12-12

@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+dist/
+.env
+# The legacy fixture commits its .env on purpose: it is the planted S4 finding.
+!testdata/legacy-reports-py/.env
+# Local run state for `digest run --sink webhook`.
+/state/

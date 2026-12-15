@@ -78,6 +78,22 @@ jobs:
       - name: Test (integration tests use Docker, available on ubuntu-latest)
         run: cargo test --workspace --locked
 
+  scripts-python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scripts/python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: scripts/python/uv.lock
+      - run: uv python install 3.14
+      - run: make verify
+      - name: OpenSpec specs are valid
+        run: npx -y @fission-ai/openspec@latest validate --all --strict --no-interactive
+
   worker-go:
     runs-on: ubuntu-latest
     defaults:

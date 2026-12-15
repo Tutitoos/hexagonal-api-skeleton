@@ -1,0 +1,6 @@
+id,customer,amount_cents,currency,status,created_at
+ord-1001,Ada Lovelace,12500,EUR,paid,2026-03-01T09:15:00Z
+ord-1002,Grace Hopper,4500,USD,shipped,2026-03-01T10:02:00+01:00
+ord-1003,Alan Turing,990,EUR,pending,2026-03-02T08:00:00Z
+ord-1004,Edsger Dijkstra,25000,EUR,refunded,2026-03-02T11:30:00Z
+ord-1005,Barbara Liskov,12.50,USD,paid,2026-03-03T12:00:00Z

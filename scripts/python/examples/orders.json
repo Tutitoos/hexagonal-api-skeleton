@@ -1,0 +1,7 @@
+[
+  {"id": "ord-1001", "customer": "Ada Lovelace", "amount_cents": 12500, "currency": "EUR", "status": "paid", "created_at": "2026-03-01T09:15:00Z"},
+  {"id": "ord-1002", "customer": "Grace Hopper", "amount_cents": 4500, "currency": "USD", "status": "shipped", "created_at": "2026-03-01T10:02:00+01:00"},
+  {"id": "ord-1003", "customer": "Alan Turing", "amount_cents": 990, "currency": "EUR", "status": "pending", "created_at": "2026-03-02T08:00:00Z"},
+  {"id": "ord-1004", "customer": "Edsger Dijkstra", "amount_cents": 25000, "currency": "EUR", "status": "refunded", "created_at": "2026-03-02T11:30:00Z"},
+  {"id": "ord-1005", "customer": "Barbara Liskov", "amount_cents": 12.5, "currency": "USD", "status": "paid", "created_at": "2026-03-03T12:00:00Z"}
+]

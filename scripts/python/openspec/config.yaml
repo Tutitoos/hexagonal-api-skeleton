@@ -1,0 +1,33 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Python batch job and small HTTP service: an order digest. The CLI reads a CSV or JSON file of orders,
+  validates each row, summarises totals per currency and status, and delivers the digest to stdout or
+  a webhook exactly once per input and day. The HTTP service summarises posted orders and never delivers.
+  Stack is fixed: Python 3.14, uv with a committed lockfile, pydantic and pydantic-settings for
+  configuration, httpx for the webhook, FastAPI and uvicorn for the optional service, the standard
+  library for everything else. Specs describe observable behaviour (CLI exit codes, JSON documents, HTTP
+  status codes and error codes, environment variables), never internal types or file layout.
+  Architecture rules live in the py-scripts skill and are enforced by `make arch`, not by specs.
+  Code and comments are in English.
+
+rules:
+  proposal:
+    - State what is out of scope.
+    - Name the CLI commands, exit codes, HTTP routes, error codes and DIGEST_* variables the change adds or alters.
+  specs:
+    - Every requirement uses SHALL/MUST and has at least one scenario in WHEN/THEN form.
+    - Authentication requirements state the expected status code and error code (401 unauthorized).
+  design:
+    - Say which layer owns each decision (domain, app, adapters, service, cli, bootstrap).
+  tasks:
+    - Write the failing test first for each behaviour; finish with make verify.
+
+operations:
+  apply:
+    guidance:
+      - A dry run never calls the sink and never writes state. Idempotency is decided by the run key only.
+  archive:
+    guidance:
+      - Archive only after the specs under openspec/specs reflect the merged behaviour.

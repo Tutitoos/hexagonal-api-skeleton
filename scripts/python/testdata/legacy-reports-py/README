@@ -1,0 +1,2 @@
+order digest scripts. run: python reports.py run orders.csv
+nightly cleanup: python reports.py cleanup 90 cancelled  |  status page: python reports.py serve 8080
