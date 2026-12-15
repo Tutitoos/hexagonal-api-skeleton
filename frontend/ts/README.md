@@ -56,6 +56,7 @@ Then replace `courses` with your domain and implement the adapters in `app/lib/s
 
 - Node 25 is odd-numbered and several current tools (Vitest 5, jsdom 31) refuse it; the versions in `package.json` are the ones verified together. Node 25 also ships an experimental `localStorage` that shadows jsdom's under older Vitest: run those suites with `NODE_OPTIONS=--no-experimental-webstorage`.
 - Node 25 images no longer include corepack: the Dockerfile installs pnpm with npm.
+- `ubuntu-latest` moved to 26.04 and Playwright 1.55 refuses to install browsers there: the CI job is pinned to `ubuntu-24.04` until Playwright is upgraded.
 - `react-router-serve` answers `/health` even when every page would fail. Validate configuration at module load (see the last line of `services.server.ts`) so a misconfigured process exits at boot, and test it by running the built server with the bad configuration.
 - A zod issue message is not always your own code (a missing field yields zod's type error): never cast `issues[0].message` to your error union; map the codes you own and default the rest.
 - `git diff --name-only` prints paths relative to the repository root and `git ls-files` relative to the working directory; use `--relative` or the `--since` ratchet misses files when the project is not at the repository root. macOS `/var` is a symlink to `/private/var`, which also breaks path arithmetic.

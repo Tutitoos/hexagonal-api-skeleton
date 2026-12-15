@@ -30,7 +30,7 @@ jobs:
         run: go test -race ./...
 
   frontend-ts:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # ubuntu-latest is 26.04, which Playwright 1.55 cannot install browsers on
     defaults:
       run:
         working-directory: frontend/ts
