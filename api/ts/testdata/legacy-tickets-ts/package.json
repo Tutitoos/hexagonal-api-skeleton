@@ -1,0 +1,17 @@
+{
+  "name": "legacy-tickets-ts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=25"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env index.ts",
+    "test": "DB_PATH=:memory: node --test smoke.test.ts"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

@@ -5,7 +5,8 @@ Verified reference skeletons for common kinds of projects, each with the agent s
 | Path | What | Status |
 |---|---|---|
 | [`api/go`](api/go) | Hexagonal API: Go, Gin, GraphQL, PostgreSQL, CQRS, JWT, OpenTelemetry, optional MCP | done, CI green |
-| `api/ts`, `api/rust` | the same API conventions on other languages | planned |
+| [`api/ts`](api/ts) | The same API conventions in TypeScript: Hono, graphql-yoga, pg, jose, OpenTelemetry, MCP | done, CI pending |
+| `api/rust` | the same API conventions in Rust | planned |
 | [`worker/go`](worker/go) | Durable job worker: leases, bounded pool, retries, quota, cancellation, swappable sources, fail-closed config | done, CI green |
 | [`frontend/ts`](frontend/ts) | Feature-first frontend: React Router framework mode, Vite, zod, Tailwind, server-authoritative auth, architecture gate | done, CI green |
 | `mobile/{swift,kotlin,flutter}` | mobile apps | planned |
@@ -21,6 +22,9 @@ Every stack ships three skills under `<kind>/<lang>/skills/`: one to write code 
 git clone https://github.com/Tutitoos/open-lintel ~/src/open-lintel
 for s in go-hexagonal-api go-hexagonal-audit go-hexagonal-rework; do
   ln -s ~/src/open-lintel/api/go/skills/$s ~/.omp/agent/skills/$s
+done
+for s in ts-hexagonal-api ts-hexagonal-audit ts-hexagonal-rework; do
+  ln -s ~/src/open-lintel/api/ts/skills/$s ~/.omp/agent/skills/$s
 done
 for s in ts-frontend ts-frontend-audit ts-frontend-rework; do
   ln -s ~/src/open-lintel/frontend/ts/skills/$s ~/.omp/agent/skills/$s

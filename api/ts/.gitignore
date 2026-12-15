@@ -1,0 +1,6 @@
+node_modules
+dist
+.env
+# The legacy fixture commits its .env on purpose: it is the planted S4 finding.
+!testdata/legacy-tickets-ts/.env
+testdata/legacy-tickets-ts/tickets.db*

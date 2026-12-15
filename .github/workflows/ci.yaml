@@ -29,6 +29,34 @@ jobs:
       - name: Test (integration tests use Docker, available on ubuntu-latest)
         run: go test -race ./...
 
+  api-ts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api/ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: api/ts/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 25
+          cache: pnpm
+          cache-dependency-path: api/ts/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Generated code is up to date
+        run: |
+          pnpm generate
+          git diff --exit-code
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm arch:check
+      - run: pnpm specs
+      - name: Test (integration tests use Docker, available on ubuntu-latest)
+        run: pnpm test
+
   worker-go:
     runs-on: ubuntu-latest
     defaults:

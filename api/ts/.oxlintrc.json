@@ -1,0 +1,16 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["typescript", "import", "unicorn", "node"],
+	"categories": { "correctness": "error" },
+	"env": { "node": true, "es2023": true },
+	"ignorePatterns": ["testdata", "src/platform/graphql/generated"],
+	"rules": {
+		"import/no-cycle": "error",
+		"import/no-duplicates": "error",
+		"typescript/consistent-type-imports": "error",
+		"typescript/no-explicit-any": "error",
+		"no-console": "error",
+		"eqeqeq": "error"
+	},
+	"overrides": [{ "files": ["scripts/**"], "rules": { "no-console": "off" } }]
+}

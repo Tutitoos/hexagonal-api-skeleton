@@ -1,0 +1,60 @@
+{
+  "name": "hexagonal-api-ts",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "dev": "node --watch src/main.ts",
+    "generate": "graphql-codegen --config codegen.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src scripts",
+    "format": "oxfmt src scripts",
+    "format:check": "oxfmt --check src scripts",
+    "arch:check": "node scripts/gates/check-architecture.ts",
+    "test": "vitest run",
+    "test:short": "SHORT=1 vitest run",
+    "specs": "openspec validate --all --strict --no-interactive",
+    "token": "node scripts/devtoken.ts",
+    "verify": "pnpm generate && git diff --exit-code src/platform/graphql/generated && pnpm typecheck && pnpm lint && pnpm format:check && pnpm arch:check && pnpm test"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.12",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/context-async-hooks": "3.1.2",
+    "@opentelemetry/core": "3.1.2",
+    "@opentelemetry/exporter-metrics-otlp-http": "0.302.0",
+    "@opentelemetry/exporter-trace-otlp-http": "0.302.0",
+    "@opentelemetry/resources": "3.1.2",
+    "@opentelemetry/sdk-metrics": "3.1.2",
+    "@opentelemetry/sdk-trace": "3.1.2",
+    "@opentelemetry/semantic-conventions": "1.45.0",
+    "dataloader": "2.2.3",
+    "graphql": "16.14.0",
+    "graphql-yoga": "6.2.0",
+    "hono": "5.0.3",
+    "jose": "6.3.1",
+    "pg": "8.23.1",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "^2.4.1",
+    "@graphql-codegen/cli": "8.0.0",
+    "@graphql-codegen/typescript": "7.0.1",
+    "@graphql-codegen/typescript-resolvers": "7.0.1",
+    "@testcontainers/postgresql": "12.2.2",
+    "@types/node": "25.0.3",
+    "@types/pg": "8.23.1",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "typescript": "7.0.2",
+    "vitest": "4.1.11"
+  },
+  "engines": {
+    "node": ">=25.0.0",
+    "pnpm": ">=12.29.0"
+  },
+  "packageManager": "pnpm@12.29.0"
+}

@@ -1,0 +1,29 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  TypeScript API in hexagonal architecture (CodelyTV style) with CQRS, Hono, GraphQL (graphql-yoga, schema-first), PostgreSQL (pg).
+  Fixed stack: do not propose alternatives to it. Specs describe observable behavior (GraphQL contract, error codes,
+  telemetry names), never internal types or file layout. Architecture rules live in the ts-hexagonal-api skill
+  and are enforced by `pnpm arch:check`, not by specs.
+  Code and comments are in English.
+
+rules:
+  proposal:
+    - State what is out of scope.
+    - Name the GraphQL operations, error codes, migrations and telemetry signals the change adds or alters.
+  specs:
+    - Every requirement uses SHALL/MUST and has at least one scenario in WHEN/THEN form.
+    - Authorization requirements state the role and the expected error code (UNAUTHENTICATED or FORBIDDEN).
+  design:
+    - Say which layer owns each decision (domain, application, platform) and which command or query is affected.
+  tasks:
+    - Write the failing test first for each behavior; finish with pnpm typecheck, pnpm lint, pnpm arch:check and pnpm test.
+
+operations:
+  apply:
+    guidance:
+      - A Command returns only an error; a Query returns a read model. Authorization is the first line of the handler.
+  archive:
+    guidance:
+      - Archive only after the specs under openspec/specs reflect the merged behavior.
