@@ -87,18 +87,29 @@ go generate ./... && go mod tidy && make lint test-short
 
 Then rename `mooc`/`Course`/`Author` to your domain and delete what you do not need.
 
-## The team skill
+## The team skills
 
-`skill/go-hexagonal-api/SKILL.md` holds the conventions this skeleton implements (rules, structure, checklist, common mistakes). Install it once per machine so coding agents follow it in any project:
+| Skill | Use it to |
+|---|---|
+| `skill/go-hexagonal-api` | write new Go APIs or add code: the conventions this skeleton implements (rules, structure, checklist, common mistakes) |
+| `skill/go-hexagonal-audit` | measure how far an existing Go project is from those conventions. Read-only; report with stable IDs, `file:line`, severity and effort |
+| `skill/go-hexagonal-rework` | adapt an existing project in small green steps from the audit: security first, characterization tests, vertical slices, no contract changes without approval |
+
+Install them once per machine so coding agents follow them in any project:
 
 ```sh
 git clone https://github.com/Tutitoos/hexagonal-api-skeleton ~/src/hexagonal-api-skeleton
-mkdir -p ~/.omp/agent/skills && ln -s ~/src/hexagonal-api-skeleton/skill/go-hexagonal-api ~/.omp/agent/skills/go-hexagonal-api   # omp
+mkdir -p ~/.omp/agent/skills
+for s in go-hexagonal-api go-hexagonal-audit go-hexagonal-rework; do
+  ln -s ~/src/hexagonal-api-skeleton/skill/$s ~/.omp/agent/skills/$s   # omp
+done
 # or per project, for agents that read .agents/skills:
-#   ln -s ~/src/hexagonal-api-skeleton/skill/go-hexagonal-api <project>/.agents/skills/go-hexagonal-api
+#   ln -s ~/src/hexagonal-api-skeleton/skill/<skill> <project>/.agents/skills/<skill>
 ```
 
-Use a symlink, not a copy: this repository is the only copy of the skill, so `git pull` updates it everywhere. The skill points back to this repository as the source of truth for the code. When you change a rule, change `skill/go-hexagonal-api/SKILL.md` and the code in the same commit.
+`testdata/legacy-tickets/` is a synthetic legacy API with planted violations and `testdata/legacy-tickets.expected.md` is its answer key; it is a separate module, ignored by the root build, lint and CI. Use it to re-test the audit and rework skills after changing them.
+
+Use a symlink, not a copy: this repository is the only copy of the skills, so `git pull` updates them everywhere. The skill points back to this repository as the source of truth for the code. When you change a rule, change `skill/go-hexagonal-api/SKILL.md` and the code in the same commit.
 
 ## Gotchas found while building it
 

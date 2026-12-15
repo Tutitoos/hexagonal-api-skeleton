@@ -1,0 +1,121 @@
+---
+name: go-hexagonal-audit
+description: "Use when asked to audit, review, validate or measure how much an existing Go API (one not created from the template) follows the go-hexagonal-api conventions: layering, CQRS, authorization, JWT, REST vs GraphQL surface, error handling, database access, tests, observability. Read-only; produces the findings report that go-hexagonal-rework consumes."
+---
+
+# Auditoría de un proyecto Go contra `go-hexagonal-api`
+
+**Solo lectura. Evidencia antes que opinión. El informe tiene un formato fijo porque otra skill (`go-hexagonal-rework`) lo consume.**
+
+Las reglas viven en `go-hexagonal-api`: léela antes (§1 estructura, §4 aplicación, §5 infraestructura, §7 seguridad). Esta skill **no las repite**: da el método, el catálogo de hallazgos con IDs estables y el formato del informe.
+
+## 1. Inventario (un minuto)
+
+`go.mod` (módulo, versión de Go), árbol de paquetes (`go list ./...`), rutas HTTP expuestas, `git status` y último commit, librerías de HTTP/BD/JWT. Estado de partida: `go build ./... && go vet ./... && go test ./...` y `golangci-lint run ./...` **sin tocar su configuración**; anota el resultado tal cual.
+
+## 2. Pase mecánico (lo medible se mide)
+
+```sh
+# quién importa qué: el HTTP no debe tocar almacenamiento, la aplicación no debe importar infra
+go list -f '{{.ImportPath}} {{join .Imports " "}}' ./... | grep -E 'gorm.io|database/sql|jackc/pgx|gin-gonic|golang-jwt|go.opentelemetry.io'
+go list ./... | grep -E '/(models|controllers|services|usecases|utils|helpers|common)(/|$)'     # E1
+grep -rnE '^var [A-Za-z_]+ +\*?(gorm\.DB|sql\.DB|pgxpool\.Pool)|^func init\(' --include=*.go .  # E3
+grep -rn 'time\.Now()' --include=*.go . | grep -v _test                                         # C7
+grep -rnE 'err\.Error\(\)' --include=*.go . | grep -v _test                                     # A2
+grep -rnE 'ShouldBind(JSON)?\(&[a-z]+\)' --include=*.go .                                       # A4: ¿se enlaza a una entidad?
+grep -rnE '(secret|password|token|api_?key)[A-Za-z_]*[ ]*(:?=)[ ]*"[^"]{4,}"' -i --include=*.go . # S4
+grep -rnE 'json:"(password|secret|token)' -i --include=*.go .                                   # S5
+grep -rnE 'gin\.Default|AutoMigrate|\.Run\(|ListenAndServe|Sprintf\("(SELECT|INSERT|UPDATE|DELETE)' --include=*.go . # O1 D1 D4
+```
+
+Si el proyecto ya tiene `internal/platform/` y un `.golangci.yml` con `depguard`, ejecútalo: sus violaciones son hallazgos medidos. Si no tiene capas, `depguard` no dispara nada y **eso no significa que cumpla**: manda `go list`.
+
+## 3. Pase de criterio: catálogo de hallazgos
+
+Recorre **cada handler/ruta** preguntando quién puede ejecutarla y sobre qué recurso (S1, S2), y cada servicio preguntando dónde está la regla de negocio (C4). Cita siempre la regla de `go-hexagonal-api` (§).
+
+| ID | Incumple | Cómo se detecta | Sev. |
+|---|---|---|---|
+| E1 | Paquetes prohibidos `models controllers services usecases utils helpers common` (§1) | `go list` con regex | alta |
+| E2 | Sin capas dominio / aplicación por caso de uso / platform (§1) | árbol de paquetes | alta |
+| E3 | Estado global mutable (BD, config, secretos) y sin raíz de composición única (§5 Config) | `var` globales, `init()` | media |
+| C1 | Handlers o resolvers acceden a almacenamiento (§5) | imports de gorm/sql/pgx en paquetes HTTP | alta |
+| C2 | Sin buses de command/query (§Principio) | no existe `Dispatch`/`Ask` | alta |
+| C3 | Command que devuelve datos, query que muta o devuelve el agregado (§4) | firmas de servicios | media |
+| C4 | Regla de negocio fuera del dominio y del handler de aplicación (en controller, resolver, SQL) (§3, §4) | `if` con reglas en el transporte | alta |
+| C5 | Entidad ORM o agregado serializado como respuesta; sin read model (§4) | structs con tags `gorm`+`json` pasados a `c.JSON` | alta |
+| C6 | Sin puertos en el dominio; los servicios dependen de implementaciones (§3) | no hay interfaces | media |
+| C7 | `time.Now()` o aleatoriedad dentro de reglas (§4) | grep | media |
+| C8 | Sin `context.Context` en servicios y BD (§5) | firmas | media |
+| A1 | API de negocio REST en vez de GraphQL (§Principio) | rutas. **Contrato externo: decisión de producto** | alta |
+| A2 | Errores crudos al cliente; sin mapeo único a códigos (§5 Errores) | `err.Error()` en respuestas, estados ad hoc | media; alta si filtra BD |
+| A3 | Listas sin paginación ni tope (§4) | `Find(&x)` sin límite | media |
+| A4 | Binding directo a entidades: asignación masiva (§5) | `ShouldBindJSON(&entidad)` | crítica si hay campos privilegiados |
+| S1 | Autorización ausente, o solo en middleware/ruta, o sin comprobar propiedad del recurso (§4, §7) | por cada operación: ¿quién? ¿sobre qué? | crítica |
+| S2 | Operación destructiva sin propietario/admin (§7) | `Delete`, borrado físico | crítica |
+| S3 | JWT: algoritmo no fijado, sin `exp`/`iss`/`aud`/`sub`, secreto corto, `type assertion` sin comprobar (§5 Autenticación) | middleware y emisión de tokens | crítica |
+| S4 | Secreto o credencial por defecto o en el código (§5 Config) | grep | crítica |
+| S5 | Dato sensible expuesto, registrado o guardado en claro (contraseñas) (§7) | tags `json`, `Login` | crítica |
+| D1 | Esquema sin migraciones (`AutoMigrate`) (§5 PostgreSQL) | grep | media |
+| D2 | N+1 (§5 dataloader) | consulta dentro de un bucle | media |
+| D3 | Filtro, orden o FK sin índice (§2) | `WHERE` frente al esquema | media |
+| D4 | SQL con datos concatenados (§5) | `Sprintf` en SQL | crítica |
+| O1 | `gin.Default()`, sin `ReadHeaderTimeout`, sin apagado ordenado (§5 Gin) | grep | media |
+| O2 | Logs sin estructura (`fmt.Println`, `log.*`) (§5 Config) | grep | baja |
+| O3 | Sin telemetría (§7). Es opcional | ausencia | info |
+| O4 | Config dispersa sin validar (`os.Getenv` suelto) (§5 Config) | grep | baja |
+| O5 | Sin `depguard`, lint, CI ni `Makefile` (§1, §6) | ficheros | media |
+| O6 | Sin OpenSpec (§8) | `openspec/` | baja |
+| T1 | Sin tests de autorización ni de propiedad (§6) | tests existentes | alta |
+| T2 | Tests con estado global compartido, no aislados (§6) | leer los tests | media |
+| T3 | Sin tests de error, validación y bordes (§6) | tests existentes | media |
+| T4 | Sin pruebas de integración con BD real (§6) | tests existentes | media |
+| X1 | Stack distinto (ORM, motor de BD, framework HTTP) (§Stack) | `go.mod` | info: se migra aparte |
+
+**Severidad (observable):** *crítica* = explotable hoy o pérdida/filtración de datos; *alta* = impide la arquitectura o deja la seguridad sin red de tests; *media* = deuda con riesgo operativo; *baja* = higiene; *info* = decisión o stack. **Esfuerzo:** S = un cambio local, M = un caso de uso, L = transversal o cambia un contrato externo.
+
+## 4. Evidencia
+
+Cada hallazgo lleva una etiqueta: **medido** (salida de un comando), **reproducido** o **leído**. Una vulnerabilidad (S1–S5, A4, D4) **no se afirma sin reproducirla o sin marcarla `leído`**. Para reproducir sin tocar el proyecto: `cp -R . /tmp/audit-$$` y escribe allí un test o una petición (`un cliente borra el ticket de otro` ⇒ 204). Si no puedes ejecutar, dilo.
+
+## 5. Informe (formato fijo)
+
+```markdown
+# Auditoría go-hexagonal: <proyecto> (<fecha>, commit <sha>)
+
+## Resumen
+Críticos N · Altos N · Medios N · Bajos N · Info N.  Estado de partida: build/vet/test/lint = …
+Qué bloquea una migración incremental: …  (no un porcentaje de «cumplimiento»)
+
+## Hallazgos (por severidad y, dentro, por dependencia)
+| ID | Sev. | Dónde (fichero:línea) | Qué pasa | Regla | Evidencia | Esfuerzo | Arreglo en una línea | Depende de |
+
+## Ya cumple (el rework lo conserva)
+## No es hallazgo
+## Decisiones de producto pendientes (cambian un contrato externo o el comportamiento)
+## Siguiente paso: `go-hexagonal-rework`
+```
+
+- Un ID del catálogo por incidencia; si se repite en varios sitios, una fila con todos los `fichero:línea`.
+- **`Depende de`:** los `S*` y `A4`/`D4` se arreglan **en el sitio** y no dependen de ningún `C*`/`E*` (déjalo en `—`); solo pueden depender de otro `S*`. El orden de rodajas lo da el rework, no el informe.
+- **Ya cumple** no puede estar vacío: lo correcto también se mantiene.
+- **Decisiones de producto**: eliminar/migrar una API REST, cambiar tipos de ID, retirar un login, política de borrado. Nunca las decidas tú.
+- Guarda el informe en `docs/hexagonal-audit.md` **solo si te lo piden**; si no, es tu respuesta final.
+
+## 6. Qué NO es hallazgo
+
+Usar Gin. Un `GET /health` público. HS256 como algoritmo (el fallo es validarlo mal, S3). Un paquete `middleware` para **autenticar** (el fallo es poner la **autorización** ahí, S1). Usar un ORM o SQLite es solo X1 (info), nunca crítico ni primer paso.
+
+## 7. Errores frecuentes del auditor
+
+| Error | Corrección |
+|---|---|
+| Dar «cumple un 5 %» | Recuentos por severidad; un porcentaje no ordena el trabajo |
+| Recomendar «crear el repo desde la plantilla y reescribir» | Ruta incremental: `go-hexagonal-rework`. La plantilla es referencia, no destino |
+| Afirmar una vulnerabilidad sin probar ni marcar `leído` | Reproducir en una copia o etiquetar `leído` |
+| Hallazgos sin `fichero:línea` | Sin ubicación no se puede arreglar |
+| Mezclar decisiones de producto con hallazgos | Sección propia; el rework pregunta |
+| `depguard` en verde ⇒ «cumple» en un proyecto sin capas | Sin capas no dispara: usa `go list` |
+| Tratar el stack (ORM, SQLite) como urgente | `X1`, info; migración aparte y al final |
+| Listar 40 filas sin orden | Por severidad y dependencia (S antes que C antes que X) |
+| Modificar el proyecto «de paso» | Solo lectura. Las pruebas van en una copia en `/tmp` |
