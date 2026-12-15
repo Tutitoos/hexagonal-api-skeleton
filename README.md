@@ -10,7 +10,7 @@ Verified reference skeletons for common kinds of projects, each with the agent s
 | [`worker/go`](worker/go) | Durable job worker: leases, bounded pool, retries, quota, cancellation, swappable sources, fail-closed config | done, CI green |
 | [`frontend/ts`](frontend/ts) | Feature-first frontend: React Router framework mode, Vite, zod, Tailwind, server-authoritative auth, architecture gate | done, CI green |
 | `mobile/{swift,kotlin,flutter}` | mobile apps | planned |
-| [`scripts/python`](scripts/python) | Scripts and small services: pure core + ports + adapters, idempotent runs, fail-closed config, uv, ruff, mypy --strict, optional FastAPI service | done, CI pending |
+| [`scripts/python`](scripts/python) | Scripts and small services: pure core + ports + adapters, idempotent runs, fail-closed config, uv, ruff, mypy --strict, optional FastAPI service | done, CI green |
 
 Each folder is self-contained: copy only the one you need. See its own `README.md`.
 
