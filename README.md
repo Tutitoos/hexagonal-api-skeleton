@@ -11,7 +11,7 @@ Verified reference skeletons for common kinds of projects, each with the agent s
 | [`frontend/ts`](frontend/ts) | Feature-first frontend: React Router framework mode, Vite, zod, Tailwind, server-authoritative auth, architecture gate | done, CI green |
 | [`mobile/swift`](mobile/swift) | iOS app: SwiftUI, Swift 6, pure `Core` + `Infrastructure` + `Features` modules, Keychain, fail-closed config, architecture gate | done, CI green |
 | [`mobile/kotlin`](mobile/kotlin) | Android app: Jetpack Compose, coroutines, pure `:core` JVM module + `:infrastructure` + `:features`, Keystore, fail-closed config, architecture gate | done, CI green |
-| [`mobile/flutter`](mobile/flutter) | Flutter app: pub workspace with a pure-Dart `core` + `infrastructure` + `features`, secure storage, fail-closed `--dart-define` config, architecture gate | done, CI pending |
+| [`mobile/flutter`](mobile/flutter) | Flutter app: pub workspace with a pure-Dart `core` + `infrastructure` + `features`, secure storage, fail-closed `--dart-define` config, architecture gate | done, CI green |
 | [`scripts/python`](scripts/python) | Scripts and small services: pure core + ports + adapters, idempotent runs, fail-closed config, uv, ruff, mypy --strict, optional FastAPI service | done, CI green |
 
 Each folder is self-contained: copy only the one you need. See its own `README.md`.

@@ -32,6 +32,8 @@ Lee `flutter-app` (las reglas) y parte del informe de `flutter-app-audit` (IDs `
 
 **Los pasos 3 y 4 no son opcionales:** sin paquetes `core`/`infrastructure`/`features`, state holders y puerta de arquitectura (o su equivalente en el proyecto) la entrega es **parcial** y se dice en la primera línea. Un commit agrupa **un solo ID**: `S4+S5` o `K2+K3+C8` en un commit incumple la regla (se secuencian, cada uno con su test).
 
+**No preguntes por lo que la escalera ya manda hacer:** el `Logger` (O2), la cancelación atada a la pantalla (C8), el workflow de CI y las rodaja por commit del paso 4 se hacen, no se consultan. Preguntar es solo para lo de §3 (contrato, `http`, retirar pantallas, dependencias nuevas). Si reestructuras en un único commit, **divídelo** (rama nueva o `git rebase -i` sobre tu rama de trabajo) hasta que cada commit compile y pase sus tests en un clon limpio.
+
 **Prioridad de entrega:** los pasos 1–5 y el cierre (8) van antes que cualquier parte del 7. Si queda poco margen, recorta el 7, nunca el 8. Los commits usan **IDs del catálogo** (`rework(E2): …`), no etiquetas propias.
 
 ### Paso 1: frenar la hemorragia (en el sitio, mínimo)
