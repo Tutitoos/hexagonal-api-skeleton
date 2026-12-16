@@ -1,0 +1,9 @@
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+.DS_Store
+# Per-developer overrides (see Config/Local.xcconfig.example)
+Config/Local.xcconfig

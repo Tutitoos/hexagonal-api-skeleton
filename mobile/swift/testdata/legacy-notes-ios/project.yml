@@ -1,0 +1,40 @@
+name: LegacyNotes
+options:
+  bundleIdPrefix: example.legacy
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: NO
+targets:
+  LegacyNotes:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: config.plist
+        buildPhase: resources
+    settings:
+      base:
+        INFOPLIST_FILE: Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: example.legacy.notes
+  LegacyNotesTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: LegacyNotes
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: example.legacy.notes.tests
+schemes:
+  LegacyNotes:
+    build:
+      targets:
+        LegacyNotes: all
+    test:
+      targets:
+        - LegacyNotesTests

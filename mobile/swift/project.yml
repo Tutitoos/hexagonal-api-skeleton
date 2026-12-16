@@ -1,0 +1,33 @@
+name: Tasks
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "18.0"
+packages:
+  TasksKit:
+    path: .
+targets:
+  Tasks:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    configFiles:
+      Debug: Config/Debug.xcconfig
+      Release: Config/Release.xcconfig
+    dependencies:
+      - package: TasksKit
+        product: Core
+      - package: TasksKit
+        product: Infrastructure
+      - package: TasksKit
+        product: Features
+    settings:
+      base:
+        INFOPLIST_FILE: App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+schemes:
+  Tasks:
+    build:
+      targets:
+        Tasks: all

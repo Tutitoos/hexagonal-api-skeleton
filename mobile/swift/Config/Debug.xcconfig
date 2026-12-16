@@ -1,0 +1,7 @@
+#include "Base.xcconfig"
+
+// Debug may point at a loopback server over cleartext http; any other host must be https.
+API_BASE_URL = http:/$()/127.0.0.1:8080
+
+// Optional, gitignored: copy Local.xcconfig.example to Local.xcconfig to override per developer.
+#include? "Local.xcconfig"

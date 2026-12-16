@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>apiKey</key>
+	<string>legacy-api-key-9f3a1c</string>
+	<key>baseURL</key>
+	<string>http://notes.example.test:8080/api</string>
+	<key>defaultPassword</key>
+	<string>changeme-2018</string>
+	<key>fallbackToken</key>
+	<string>legacy-default-token-77</string>
+</dict>
+</plist>

@@ -1,0 +1,6 @@
+#include "Base.xcconfig"
+
+// Release never uses cleartext: ServerEndpoint refuses http here, so the app shows a configuration error.
+// Set the production host before shipping.
+// shortcut: placeholder host api.example.com, replace with the production host before the first release build.
+API_BASE_URL = https:/$()/api.example.com
