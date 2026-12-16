@@ -1,0 +1,31 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - testdata/**
+    - skills/**
+    - "**/build/**"
+    - "**/.dart_tool/**"
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    avoid_dynamic_calls: error
+    unawaited_futures: error
+    use_build_context_synchronously: error
+    cancel_subscriptions: error
+    close_sinks: error
+
+linter:
+  rules:
+    avoid_print: true
+    prefer_final_locals: true
+    always_declare_return_types: true
+    prefer_single_quotes: true
+    unawaited_futures: true
+    avoid_dynamic_calls: true
+    use_build_context_synchronously: true
+    cancel_subscriptions: true
+    close_sinks: true

@@ -123,6 +123,24 @@ jobs:
       - name: OpenSpec specs are valid
         run: npx -y @fission-ai/openspec@latest validate --all --strict --no-interactive
 
+  mobile-flutter:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter --version
+      - run: make verify
+
   worker-go:
     runs-on: ubuntu-latest
     defaults:

@@ -1,0 +1,29 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Flutter app in layered architecture: packages/core (pure Dart domain and use cases), packages/infrastructure
+  (HTTPS sync, platform keystore, file store), packages/features (Flutter screens and state holders) and app (the
+  composition root and platform configuration). Android and iOS, Dart 3, Flutter stable. Specs describe observable
+  behavior (screens, outcomes, error codes, stored data), never types or file layout. Layer rules are enforced by
+  `make gate`, not by specs. Code and comments are in English.
+
+rules:
+  proposal:
+    - State what is out of scope.
+    - Name the user-visible flows, error codes and stored data the change adds or alters.
+  specs:
+    - Every requirement uses SHALL/MUST and has at least one scenario in WHEN/THEN form.
+    - Security requirements state the rejected input and the error code.
+  design:
+    - Say which layer owns each decision (core, infrastructure, features, app) and which use case is affected.
+  tasks:
+    - Write the failing test first for each behavior; finish with make verify.
+
+operations:
+  apply:
+    guidance:
+      - A command returns only an error; a query returns a read model. Validation runs in the domain value before storage.
+  archive:
+    guidance:
+      - Archive only after the specs under openspec/specs reflect the merged behavior.

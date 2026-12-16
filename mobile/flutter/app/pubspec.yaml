@@ -1,0 +1,22 @@
+name: todos_app
+description: "Offline-first todos app. The composition root: it wires core, infrastructure and features."
+version: 0.1.0+1
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  todos_core: ^0.1.0
+  todos_features: ^0.1.0
+  todos_infrastructure: ^0.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

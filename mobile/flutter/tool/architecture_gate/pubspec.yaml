@@ -1,0 +1,11 @@
+name: architecture_gate
+description: "Dependency-direction and forbidden-pattern checks for this skeleton. Pure Dart, no dependencies."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+
+dev_dependencies:
+  test: ^1.26.0

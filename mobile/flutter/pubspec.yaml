@@ -1,0 +1,16 @@
+name: todos_workspace
+description: Workspace root. Holds the shared lint set and the single pubspec.lock, no code.
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+workspace:
+  - app
+  - packages/core
+  - packages/infrastructure
+  - packages/features
+  - tool/architecture_gate
+
+dev_dependencies:
+  flutter_lints: ^6.0.0

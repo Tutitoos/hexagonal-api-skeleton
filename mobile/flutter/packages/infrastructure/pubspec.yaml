@@ -1,0 +1,22 @@
+name: todos_infrastructure
+description: "Adapters that implement the core ports: HTTP, secure storage, file store, clock, ids, logging."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  http: ^1.7.0
+  meta: ^1.16.0
+  path_provider: ^2.1.6
+  todos_core: ^0.1.0
+  uuid: ^4.7.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
