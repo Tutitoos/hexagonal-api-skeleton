@@ -56,7 +56,7 @@ Antes de tocar una rodaja: tests que fijan **lo que hace hoy** (`XCTest` o Swift
 
 ### Paso 3: andamiaje
 
-`Package.swift` con `Core`, `Infrastructure`, `Features` (los módulos nuevos), `Tests/`, la **puerta de arquitectura** copiada del esqueleto (`ArchitectureGate`) con el legado como **excepción explícita y decreciente** (lista de ficheros que cada rodaja reduce), `Makefile` con `verify`, y un workflow de CI. **Comprueba que dispara plantando una violación en un fichero nuevo.** El código heredado sigue en el target de la app hasta que migre.
+`Package.swift` con `Core`, `Infrastructure`, `Features` (los módulos nuevos), `Tests/`, la **puerta de arquitectura** copiada del esqueleto (`ArchitectureGate`) con el legado como **excepción explícita y decreciente** (lista de ficheros que cada rodaja reduce), `Makefile` con `verify`, y un workflow de CI. **Comprueba que dispara plantando una violación en un fichero nuevo.** **Antes de commitear el andamiaje, `make verify` entero tiene que salir en verde sobre ese commit** (incluidos los tests propios de la puerta: cada regla con su caso plantado, también `layout` con la estructura real de tu repo; ajusta las rutas del caso plantado a ella). Un andamiaje con la puerta en rojo no se commitea «para arreglarlo luego»: es la red de todas las rodajas siguientes. El código heredado sigue en el target de la app hasta que migre.
 
 ### Paso 4: una rodaja
 
