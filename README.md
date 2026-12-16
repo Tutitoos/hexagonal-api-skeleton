@@ -57,6 +57,10 @@ A stack is done when its skeleton passes its own lint and tests in CI, its three
 
 The skeletons are derived from patterns, not copied from any product: no code, guides or names of private projects are included.
 
+### How the skills were tested
+
+Each audit and rework skill was run by fresh agents against its fixture, and the results were scored against the answer key. Audits were stable on a small model. A full rework (security fixes, scaffolding, slices, final audit) is long: small-model agents (Haiku-class) usually ran out of budget or stopped to ask before the final audit, while Sonnet-class agents finished it on all six stacks retried (Go, Rust, Python, Swift, Kotlin, Flutter). Use a Sonnet-class model or better for `*-rework`. These are single runs per stack, not a benchmark.
+
 ## License
 
 [MIT](LICENSE). The skeletons, skills and fixtures are free to copy and adapt.
