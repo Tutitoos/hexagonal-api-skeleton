@@ -107,6 +107,22 @@ jobs:
       - name: OpenSpec specs are valid
         run: npx -y @fission-ai/openspec@latest validate --all --strict --no-interactive
 
+  mobile-kotlin:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/kotlin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew verify
+      - name: OpenSpec specs are valid
+        run: npx -y @fission-ai/openspec@latest validate --all --strict --no-interactive
+
   worker-go:
     runs-on: ubuntu-latest
     defaults:

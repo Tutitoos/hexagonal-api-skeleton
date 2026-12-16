@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="list_title">Tasks</string>
+    <string name="new_task_label">New task</string>
+    <string name="add">Add</string>
+    <string name="sync">Sync</string>
+    <string name="complete">Complete</string>
+    <string name="back">Back</string>
+    <string name="status_open">Open</string>
+    <string name="status_done">Done</string>
+    <string name="created_at">Created %1$s</string>
+    <string name="sign_in">Sign in</string>
+    <string name="sign_in_title">Paste the access token from the server</string>
+    <string name="token_label">Access token</string>
+    <string name="configuration_error">This build has no valid server address. Reinstall the app or contact its publisher.</string>
+    <string name="error_invalid_title">Enter a title of up to 200 characters, without line breaks.</string>
+    <string name="error_too_many_todos">This list has reached its limit.</string>
+    <string name="error_todo_not_found">That task no longer exists.</string>
+    <string name="error_invalid_token">That token is not valid. Paste it again from the server.</string>
+    <string name="error_invalid_endpoint">The server address is not valid.</string>
+    <string name="error_not_authenticated">Sign in to sync.</string>
+    <string name="error_remote_unavailable">The server could not be reached. Your changes are saved on this device.</string>
+    <string name="error_remote_rejected">The server rejected the request. Sign in again.</string>
+    <string name="error_remote_response_invalid">The server sent a response the app cannot use.</string>
+    <string name="error_storage_unavailable">Tasks could not be saved on this device.</string>
+    <string name="error_storage_corrupt">Saved tasks could not be read.</string>
+    <string name="error_unexpected">Something went wrong.</string>
+</resources>

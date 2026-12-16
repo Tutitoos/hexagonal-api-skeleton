@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.LegacyNotes"
+        android:usesCleartextTraffic="true">
+
+        <activity android:name=".LoginActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".MainActivity" android:exported="false" />
+
+        <activity android:name=".EditActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="legacynotes" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".WebActivity" android:exported="false" />
+        <activity android:name=".HelpActivity" android:exported="false" />
+
+        <receiver android:name=".ImportReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="com.legacynotes.IMPORT" />
+            </intent-filter>
+        </receiver>
+
+        <receiver android:name=".SyncDoneReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="com.legacynotes.SYNC_DONE" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>

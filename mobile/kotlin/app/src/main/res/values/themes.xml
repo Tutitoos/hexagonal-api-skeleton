@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose draws the whole window; the platform theme only supplies the window background before the first frame. -->
+    <style name="Theme.Todos" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
