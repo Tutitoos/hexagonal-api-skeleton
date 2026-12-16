@@ -59,7 +59,22 @@ The skeletons are derived from patterns, not copied from any product: no code, g
 
 ### How the skills were tested
 
-Each audit and rework skill was run by fresh agents against its fixture, and the results were scored against the answer key. Audits were stable on a small model. A full rework (security fixes, scaffolding, slices, final audit) is long: small-model agents (Haiku-class) usually ran out of budget or stopped to ask before the final audit, while Sonnet-class agents finished it on all six stacks retried (Go, Rust, Python, Swift, Kotlin, Flutter). Use a Sonnet-class model or better for `*-rework`. These are single runs per stack, not a benchmark.
+Each audit and rework skill was run by fresh agents against its fixture, and the results were scored against the answer key. Audits were stable on a small model. A full rework (security fixes, scaffolding, slices, final audit) is long: small-model agents (Haiku-class) usually ran out of budget or stopped to ask before the final audit. Use a Sonnet-class model or better for `*-rework`.
+
+Rework results with Sonnet-class agents, after the skills were corrected from the Haiku runs:
+
+| Stack | Commits | Every commit green (checked in a clean export of each commit) | Findings, before → after |
+|---|---|---|---|
+| Go | 20 | yes (agent's own per-commit check) | final audit run; one product decision open |
+| Rust | 30 | yes, 30 of 30 | final audit run by the agent |
+| Python | 28 | yes (agent's own check in a clean clone) | 1 open: secret rotation |
+| Swift | 25 | yes, 25 of 25 | 26 → 0 open in code; 2 unverified (secret rotation, data protection class) |
+| Kotlin | 26 | agent's check; one red commit rebuilt | 27 → 1 open (optional X1) |
+| Flutter | 26 | agent's check; 24 of 26 walked | 25 → 1 open (no pagination) |
+
+The mobile rework skills require slicing one screen per commit: shared adapters first, legacy singletons turned into thin facades, then one screen per commit. Swift, Kotlin and Flutter followed it in their last runs, apart from one grouped Notes commit in Swift. Two bugs in the retest harness (shared build cache, wrong scheme) first looked like red commits and were fixed before counting.
+
+Not verified: every stack was run once, on one fixture, so this is not a benchmark; no run was exercised on a device, emulator or real backend; GitHub CI was not run on any rework branch; OpenSpec validation of reworked projects was skipped where it needed network access; leaked secrets stay in git history until the owner rotates them.
 
 ## License
 
