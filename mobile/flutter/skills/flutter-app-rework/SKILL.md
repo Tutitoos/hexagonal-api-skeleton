@@ -60,6 +60,8 @@ Antes de tocar una rodaja: tests que fijan **lo que hace hoy** (`flutter_test`, 
 
 ### Paso 3: andamiaje
 
+**Mover ficheros a `app/` y `packages/` dentro del mismo repo no es un cambio de contrato** (no cambia la raíz de git, el `applicationId` ni el comportamiento): se hace en commits propios y no se pregunta. Si la CI vive en otra ruta, se actualiza en el mismo commit.
+
 Workspace de pub con `packages/core` (Dart puro), `packages/infrastructure`, `packages/features` y `tool/architecture_gate` copiado del esqueleto, con el legado como **excepción explícita y decreciente** (lista de ficheros que cada rodaja reduce), `analysis_options.yaml` estricto **solo para lo nuevo** (exclusiones decrecientes para el legado), `Makefile` con `verify` y un workflow de CI. **Comprueba que la puerta dispara plantando una violación en un fichero nuevo.** El código heredado sigue en la app hasta que migre.
 
 ### Paso 4: una rodaja
@@ -87,7 +89,7 @@ Esquema URL, formato del fichero local, claves ya desplegadas, forma del JSON co
 
 `test (rojo si cambia algo) → cambio → analyze sin avisos nuevos + tests + formato + puerta → commit rework(<ID>): … → una línea en el resumen`. Un paso no pasa de una rodaja ni de un hallazgo. Si no se puede dejar verde, **vuelve atrás** y explica por qué.
 
-**Cada commit analiza y pasa los tests en un clon limpio.** **Comprobación obligatoria antes de entregar:** recorre todos los commits y entrega la lista; si alguno está en rojo, **arréglalo reconstruyendo la rama** (`git rebase --exec`), no lo dejes «corregido en el siguiente commit».
+**Cada commit analiza y pasa los tests en un clon limpio.** **Comprobación obligatoria antes de entregar:** recorre todos los commits y entrega la lista; si alguno está en rojo, **arréglalo reconstruyendo la rama** (`git rebase --exec`), no lo dejes «corregido en el siguiente commit». **Reescribir tu propia rama de trabajo no requiere permiso** (no es historia compartida): hazlo; no entregues un commit rojo «pendiente de tu visto bueno».
 
 **Autoverificación**, en una copia o worktree: `for c in $(git rev-list --reverse rework-base..HEAD); do git checkout -q $c && flutter pub get && flutter analyze && flutter test || echo "ROJO $c"; done`. Compara también la superficie externa antes y después (enlaces, claves, formato de fichero, rutas del backend, manifiesto y plist): debe coincidir salvo lo aprobado.
 

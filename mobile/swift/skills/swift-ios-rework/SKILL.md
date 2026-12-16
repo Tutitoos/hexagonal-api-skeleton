@@ -83,7 +83,7 @@ Esquema URL, formato del fichero local, claves de Keychain/`UserDefaults` ya des
 
 `test (rojo si cambia algo) → cambio → compila sin avisos nuevos + tests + puerta → commit rework(<ID>): … → una línea en el resumen`. Un paso no pasa de una rodaja ni de un hallazgo. Si no se puede dejar verde, **vuelve atrás** y explica por qué.
 
-**Cada commit compila y pasa los tests en un clon limpio.** **Comprobación obligatoria antes de entregar:** recorre todos los commits y entrega la lista; si alguno está en rojo, **arréglalo reconstruyendo la rama** (`git rebase --exec`), no lo dejes «corregido en el siguiente commit».
+**Cada commit compila y pasa los tests en un clon limpio.** **Comprobación obligatoria antes de entregar:** recorre todos los commits y entrega la lista; si alguno está en rojo, **arréglalo reconstruyendo la rama** (`git rebase --exec`), no lo dejes «corregido en el siguiente commit». **Reescribir tu propia rama de trabajo no requiere permiso** (no es historia compartida): hazlo; no entregues un commit rojo «pendiente de tu visto bueno».
 
 **Autoverificación**, en una copia o worktree: `for c in $(git rev-list --reverse rework-base..HEAD); do git checkout -q $c && <generar proyecto> && <compilar> && <tests> || echo "ROJO $c"; done`. Compara también la superficie externa antes y después (enlaces, claves, formato de fichero, rutas del backend): debe coincidir salvo lo aprobado.
 

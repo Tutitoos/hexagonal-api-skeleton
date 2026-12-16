@@ -59,6 +59,8 @@ Antes de tocar una rodaja: tests que fijan **lo que hace hoy** (JVM, solo lo no 
 
 ### Paso 3: andamiaje
 
+**Mover código entre módulos (p. ej. `DataManager` o un almacén de `:app` a `:infrastructure`) detrás de un puerto no es un cambio de contrato**: es la rodaja misma. Se hace y no se pregunta qué rodaja va primero (empieza por la más simple o la de más riesgo cubierta por tests y sigue hasta terminar todas).
+
 `settings.gradle.kts` con `:core` (Kotlin/JVM puro), `:infrastructure`, `:features` y `tools/architecture-gate` copiado del esqueleto, con el legado como **excepción explícita y decreciente** (lista de ficheros que cada rodaja reduce), catálogo de versiones, `verify` en el build raíz y un workflow de CI. **Comprueba que la puerta dispara plantando una violación en un fichero nuevo.** El código heredado sigue en `:app` hasta que migre.
 
 ### Paso 4: una rodaja
@@ -86,7 +88,7 @@ Esquema URL, formato del fichero local, claves de `SharedPreferences`/Keystore y
 
 `test (rojo si cambia algo) → cambio → compila sin avisos nuevos + tests + lint + puerta → commit rework(<ID>): … → una línea en el resumen`. Un paso no pasa de una rodaja ni de un hallazgo. Si no se puede dejar verde, **vuelve atrás** y explica por qué.
 
-**Cada commit compila y pasa los tests en un clon limpio.** **Comprobación obligatoria antes de entregar:** recorre todos los commits y entrega la lista; si alguno está en rojo, **arréglalo reconstruyendo la rama** (`git rebase --exec`), no lo dejes «corregido en el siguiente commit».
+**Cada commit compila y pasa los tests en un clon limpio.** **Comprobación obligatoria antes de entregar:** recorre todos los commits y entrega la lista; si alguno está en rojo, **arréglalo reconstruyendo la rama** (`git rebase --exec`), no lo dejes «corregido en el siguiente commit». **Reescribir tu propia rama de trabajo no requiere permiso** (no es historia compartida): hazlo; no entregues un commit rojo «pendiente de tu visto bueno».
 
 **Autoverificación**, en una copia o worktree: `for c in $(git rev-list --reverse rework-base..HEAD); do git checkout -q $c && <build y tests> || echo "ROJO $c"; done`. Compara también la superficie externa antes y después (enlaces, claves, formato de fichero, rutas del backend, manifiesto): debe coincidir salvo lo aprobado.
 

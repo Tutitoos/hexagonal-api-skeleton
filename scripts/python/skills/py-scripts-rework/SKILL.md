@@ -69,7 +69,7 @@ Proponer transición, no sustitución. **Flags, formatos de fichero, forma del p
 
 `test (rojo si cambia algo) → cambio → tests + ruff + mypy (en lo nuevo) + puerta de arquitectura → commit rework(<ID>): … → una línea en el resumen`. Un paso no pasa de una rodaja ni de un hallazgo. Si no se puede dejar verde, **vuelve atrás** y explica por qué.
 
-**Cada commit debe estar en verde en un clon limpio** (entorno nuevo con `uv sync --locked`). **Comprobación obligatoria antes de entregar:** recorre todos los commits y entrega la lista; si alguno está en rojo, **arréglalo reconstruyendo la rama** (`git rebase -i`/`--exec` sobre tu rama de trabajo, que no es historia compartida), no lo dejes «corregido en el siguiente commit».
+**Cada commit debe estar en verde en un clon limpio** (entorno nuevo con `uv sync --locked`). **Comprobación obligatoria antes de entregar:** recorre todos los commits y entrega la lista; si alguno está en rojo, **arréglalo reconstruyendo la rama** (`git rebase -i`/`--exec` sobre tu rama de trabajo, que no es historia compartida), no lo dejes «corregido en el siguiente commit». **Reescribir tu propia rama de trabajo no requiere permiso** (no es historia compartida): hazlo; no entregues un commit rojo «pendiente de tu visto bueno».
 
 **Autoverificación antes de entregar**, en una copia o worktree, commit por commit: `for c in $(git rev-list --reverse rework-base..HEAD); do git checkout -q $c && <instalar> && <tests> || echo "ROJO $c"; done`. Un commit en rojo es un fallo de la entrega. Compara también la superficie externa antes y después (flags, rutas, formato de salida): debe coincidir salvo lo aprobado.
 
