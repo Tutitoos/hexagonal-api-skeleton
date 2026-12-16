@@ -115,6 +115,7 @@ Each limit below has a `shortcut:` comment at the code it describes.
 
 ## Gotchas
 
+- Flutter is pinned to 3.44.8 (CI and local). A newer stable deprecates `package:flutter/material.dart` in favour of `package:material_ui`, and `flutter analyze --fatal-infos` fails on it. Upgrading Flutter means migrating that import in `packages/features` and `app` in the same change, then bumping the pin in `.github/workflows/ci.yaml`.
 - Android builds need JDK 21. This machine's default JDK is 27, which did not build the app. Install `openjdk@21` and set `JAVA_HOME` for every Android build, including CI. The Gradle wrapper is 9.1.0.
 - `make get` resolves the whole workspace. A pub workspace keeps one root `pubspec.lock`, and each member sets `resolution: workspace`.
 - A YAML `description:` containing a colon does not parse; quote it.
