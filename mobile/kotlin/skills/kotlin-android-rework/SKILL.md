@@ -82,7 +82,6 @@ Elige una pantalla (primero la más simple o la de mayor riesgo cubierta por tes
 4. **El último commit de rodajas borra la fachada** cuando nada la usa (`rework(E3): …`).
 5. Cada commit compila y pasa los tests (§2). Si una rodaja exige tocar dos pantallas a la vez, **divide**: lo compartido va a su propio commit anterior.
 
-**Tamaño de commit (comprobable):** `git show --stat` de un commit de rodaja lista **una sola pantalla o caso de uso** más sus adaptadores y tests.
 **Tamaño de commit (comprobable):** `git show --stat` de un commit de rodaja lista **una sola pantalla o caso de uso** más sus adaptadores y tests. Si aparecen dos, divídelo. **Los transversales del paso 5 también son un commit por ID** aunque toquen el mismo fichero.
 
 ### Paso 5: transversales
