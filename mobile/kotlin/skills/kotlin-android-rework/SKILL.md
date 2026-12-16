@@ -30,6 +30,8 @@ Lee `kotlin-android` (las reglas) y parte del informe de `kotlin-android-audit` 
 | 7 | **Cambio de stack** (`X1`: `AsyncTask`/hilos ⇒ corrutinas, XML ⇒ Compose, Java ⇒ Kotlin) | **Opcional y aparte**: no es requisito de la entrega. Si no entra, queda como decisión pendiente (p. ej. `minSdk`) |
 | 8 | **Cierre**: nueva auditoría, OpenSpec del contrato conservado, verificación completa | **Se hace antes de gastar nada en el paso 7**: sin él no hay entrega |
 
+**Los pasos 3 y 4 no son opcionales:** sin módulos `:core`/`:infrastructure`/`:features`, ViewModels y puerta de arquitectura (o su equivalente en el proyecto) la entrega es **parcial** y se dice en la primera línea. Un commit agrupa **un solo ID**: `S4+S5` o `K2+K3+C8+E4` en un commit incumple la regla (se secuencian, cada uno con su test). `minSdk` manda: no uses APIs más nuevas (p. ej. `java.nio.file` con `minSdk` 24) sin comprobar `lint` (`NewApi`).
+
 **Prioridad de entrega:** los pasos 1–5 y el cierre (8) van antes que cualquier parte del 7. Si queda poco margen, recorta el 7, nunca el 8. Los commits usan **IDs del catálogo** (`rework(E2): …`), no etiquetas propias.
 
 ### Paso 1: frenar la hemorragia (en el sitio, mínimo)
