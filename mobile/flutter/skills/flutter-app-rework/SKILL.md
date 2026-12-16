@@ -75,6 +75,15 @@ Elige una pantalla (primero la más simple o la de mayor riesgo cubierta por tes
 5. Composición en `composition.dart`; el singleton que ya no usa nadie se borra.
 6. Pasan los tests del paso 2.
 
+**Cómo cortar por pantalla aunque los singletons compartan estado (obligatorio, no «un cutover por capas»):**
+
+1. **Primero un commit de adaptadores compartidos** (`rework(C6): …`): el cliente HTTP, el almacén de ficheros y el de credenciales detrás de sus puertos, en `infrastructure`, con sus tests. Sin pantallas.
+2. **El singleton heredado pasa a ser una fachada fina** que delega en esos adaptadores/casos de uso (`NetworkManager.instance.fetch()` llama al adaptador nuevo). Así lo viejo y lo nuevo comparten **una sola fuente de verdad** y cada pantalla puede migrar sola, sin puentes dobles.
+3. **Una pantalla por commit**: caso de uso + state holder + widget fino + su test; la pantalla antigua deja de usar el singleton. Orden: de la más simple a la de más riesgo cubierta por tests.
+4. **El último commit de rodajas borra la fachada** cuando nada la usa (`rework(E3): …`).
+5. Cada commit compila y pasa los tests (§2). Si una rodaja exige tocar dos pantallas a la vez, **divide**: lo compartido va a su propio commit anterior.
+
+**Tamaño de commit (comprobable):** `git show --stat` de un commit de rodaja lista **una sola pantalla o caso de uso** más sus adaptadores y tests.
 **Tamaño de commit (comprobable):** `git show --stat` de un commit de rodaja lista **una sola pantalla o caso de uso** más sus adaptadores y tests. Si aparecen dos, divídelo. **Los transversales del paso 5 también son un commit por ID** aunque toquen el mismo fichero.
 
 ### Paso 5: transversales
