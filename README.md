@@ -56,3 +56,7 @@ done
 A stack is done when its skeleton passes its own lint and tests in CI, its three skills have been run by an agent against a fixture with a known answer key, and the skills' misses have been fixed. `api/go/testdata/`, `api/ts/testdata/`, `api/rust/testdata/`, `scripts/python/testdata/`, `mobile/swift/testdata/`, `mobile/kotlin/testdata/`, `mobile/flutter/testdata/`, `frontend/ts/testdata/` and `worker/go/testdata/` show the fixture and answer key.
 
 The skeletons are derived from patterns, not copied from any product: no code, guides or names of private projects are included.
+
+## License
+
+[MIT](LICENSE). The skeletons, skills and fixtures are free to copy and adapt.
