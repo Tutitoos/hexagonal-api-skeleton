@@ -67,7 +67,7 @@ Prohibido: carpetas o ficheros `Utils/ Helpers/ Common/ Manager/ Managers/`, `*M
 | Regla | Detalle |
 |---|---|
 | Sin secretos en el bundle ni en el repo | Ninguna clave de API en código, `plist` o xcconfig versionados. Las credenciales de usuario vienen del login y viven en Keychain; las claves de terceros, si existen, van por backend |
-| Credenciales solo en Keychain | Nunca `UserDefaults`, ficheros ni `Info.plist`. Se borran al cerrar sesión |
+| Credenciales solo en Keychain | Nunca `UserDefaults`, ficheros ni `Info.plist`. Se borran al cerrar sesión. `UserDefaults` solo para preferencias de UI no sensibles, con `// justified:` (la puerta lo exige) |
 | ATS intacto | Sin `NSAllowsArbitraryLoads`; excepciones por dominio, justificadas y solo en Debug |
 | TLS verificado | Sin `URLSessionDelegate` que acepte cualquier `serverTrust`; si se hace pinning, con un plan de rotación |
 | Deep links = entrada hostil | Un analizador **puro** en `Core` con lista blanca de host y ruta; cualquier acción destructiva exige confirmación y sesión; nunca reenvía URLs sin validar a un `WKWebView` ni a la red |

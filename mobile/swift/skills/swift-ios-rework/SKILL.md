@@ -27,8 +27,10 @@ Lee `swift-ios` (las reglas) y parte del informe de `swift-ios-audit` (IDs `E C 
 | 4 | **Rodajas**: una pantalla o caso de uso por commit: dominio + puertos + adaptadores + view model + vista fina + composición | El grueso: `E*`, `C*`, `K*` |
 | 5 | **Transversales**: `C8` timeouts y cancelación, `A3` límites, `O3` errores tipados, `O4` configuración xcconfig que falla cerrada, `O2` Logger | Cada una, un commit |
 | 6 | **Cambios de contrato** (esquema URL, formato de fichero, claves almacenadas, protocolo) | Solo con aprobación y migración |
-| 7 | **Cambio de stack** (`X1`: completion handlers ⇒ async/await, UIKit ⇒ SwiftUI, Swift 5 ⇒ modo 6) | Último y aparte |
-| 8 | **Cierre**: nueva auditoría, OpenSpec del contrato conservado, verificación completa | Medir y documentar |
+| 7 | **Cambio de stack** (`X1`: completion handlers ⇒ async/await, UIKit ⇒ SwiftUI, Swift 5 ⇒ modo 6) | **Opcional y aparte**: no es requisito de la entrega. Si no entra, queda como decisión pendiente (p. ej. versión mínima de iOS) |
+| 8 | **Cierre**: nueva auditoría, OpenSpec del contrato conservado, verificación completa | **Se hace antes de gastar nada en el paso 7**: sin él no hay entrega |
+
+**Prioridad de entrega:** los pasos 1–5 y el cierre (8) van antes que cualquier parte del 7. Si queda poco margen, recorta el 7, nunca el 8. Los commits usan **IDs del catálogo** (`rework(E2): …`), no etiquetas propias.
 
 ### Paso 1: frenar la hemorragia (en el sitio, mínimo)
 
@@ -45,6 +47,8 @@ Por cada `S*` y `K*` crítico: **test que reproduce el fallo (rojo) → arreglo 
 - `K2`/`K1` críticos: `[weak self]` o, mejor, eliminar el cierre almacenado; serializar con un `actor` o una cola en serie **como parche mínimo** hasta que la rodaja lo reemplace.
 
 **Cambian comportamiento a propósito:** antes de empezar, escribe la lista «qué dejará de funcionar» y entrégala en el resumen. Un secreto que estuvo en git está comprometido: se rota (acción del propietario).
+
+**`UserDefaults` heredado:** el credencial va a Keychain (S3). Una **preferencia de UI no sensible** (orden, tema) puede quedarse en `UserDefaults`: la puerta lo admite con un comentario `// justified: <preferencia no sensible>`. No cambies su almacenamiento sin aprobación (es una clave ya desplegada).
 
 ### Paso 2: tests de caracterización
 

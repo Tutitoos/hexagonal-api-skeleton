@@ -94,7 +94,8 @@ enum ArchitectureRules {
             id: "no-userdefaults", scope: .swiftAll, text: .code,
             pattern: "(?:^|[^A-Za-z0-9_])UserDefaults(?![A-Za-z0-9_])",
             message:
-                "UserDefaults is not allowed; credentials belong in the keychain and state in the file store"
+                "UserDefaults is not allowed for credentials or state; add `// justified: <non-sensitive preference>` on this line or the line above for a real UI preference",
+            exemptMarker: "// justified:"
         ),
         Rule(
             id: "unchecked-needs-justification", scope: .swiftAll, text: .code,

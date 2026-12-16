@@ -9,7 +9,7 @@ Verified reference skeletons for common kinds of projects, each with the agent s
 | [`api/rust`](api/rust) | The same API conventions in Rust: Axum, async-graphql, sqlx, tracing/OpenTelemetry, rmcp; the architecture is the Cargo workspace | done, CI green |
 | [`worker/go`](worker/go) | Durable job worker: leases, bounded pool, retries, quota, cancellation, swappable sources, fail-closed config | done, CI green |
 | [`frontend/ts`](frontend/ts) | Feature-first frontend: React Router framework mode, Vite, zod, Tailwind, server-authoritative auth, architecture gate | done, CI green |
-| [`mobile/swift`](mobile/swift) | iOS app: SwiftUI, Swift 6, pure `Core` + `Infrastructure` + `Features` modules, Keychain, fail-closed config, architecture gate | done, CI pending |
+| [`mobile/swift`](mobile/swift) | iOS app: SwiftUI, Swift 6, pure `Core` + `Infrastructure` + `Features` modules, Keychain, fail-closed config, architecture gate | done, CI green |
 | `mobile/{kotlin,flutter}` | mobile apps | planned |
 | [`scripts/python`](scripts/python) | Scripts and small services: pure core + ports + adapters, idempotent runs, fail-closed config, uv, ruff, mypy --strict, optional FastAPI service | done, CI green |
 
