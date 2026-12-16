@@ -72,7 +72,7 @@ Rework results with Sonnet-class agents, after the skills were corrected from th
 | Kotlin | 26 | agent's check; one red commit rebuilt | 27 → 1 open (optional X1) |
 | Flutter | 26 | agent's check; 24 of 26 walked | 25 → 1 open (no pagination) |
 
-The mobile rework skills require slicing one screen per commit: shared adapters first, legacy singletons turned into thin facades, then one screen per commit. Swift, Kotlin and Flutter followed it in their last runs, apart from one grouped Notes commit in Swift. Two bugs in the retest harness (shared build cache, wrong scheme) first looked like red commits and were fixed before counting.
+The mobile rework skills require slicing one screen per commit: shared adapters first, legacy singletons turned into thin facades, then one screen per commit. Swift, Kotlin and Flutter followed it in their last runs. Two bugs in the retest harness (shared build cache, wrong scheme) first looked like red commits and were fixed before counting.
 
 Not verified: every stack was run once, on one fixture, so this is not a benchmark; no run was exercised on a device, emulator or real backend; GitHub CI was not run on any rework branch; OpenSpec validation of reworked projects was skipped where it needed network access; leaked secrets stay in git history until the owner rotates them.
 
