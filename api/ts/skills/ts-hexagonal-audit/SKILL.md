@@ -104,6 +104,9 @@ Qué bloquea una migración incremental: …  (no un porcentaje de «cumplimient
 ```
 
 - **Una fila por ID del catálogo**, no una por ruta ni por operación: si el mismo ID aparece en varios sitios (p. ej. S1 en cuatro rutas), una sola fila con todos los `fichero:línea` y todas las reproducciones. Los recuentos cuentan filas, así que repetir el ID infla la severidad.
+- **El formato es el mismo aunque el encargo sea «audita» a secas, el proyecto ya sea casi hexagonal o aparezcan fallos que el catálogo no cubre** (carreras, tests intermitentes, límites, auditoría, fugas de datos). No inventes otra numeración (`F-01…`): un hallazgo del catálogo lleva su ID (p. ej. «sin lint ni CI» es `O5`), y uno que no encaja lleva `N1`, `N2`… (nuevo) con `Regla` = `—` y `Depende de` = `—`. Si propones añadirlo al catálogo, dilo en «Qué no comprobé».
+- **Un ID del catálogo que contradice un contrato externo documentado** (p. ej. `A1`, REST por contrato con la app) **no se omite ni se reescribe: va en «Decisiones de producto pendientes»** con el motivo. Es la sección donde el rework lo recoge.
+- **Las seis secciones salen siempre**, aunque alguna lleve una línea («Ninguna»). Faltar «No es hallazgo» o «Qué no comprobé» es un informe incompleto.
 - **Los recuentos del resumen se cuentan de la tabla, fila a fila, al terminar.** Escribe la tabla primero y el resumen después.
 - **`Depende de`:** los `S*`, `A4` y `D4` se arreglan **en el sitio** y no dependen de ningún `C*`/`E*` (déjalo en `—`); solo pueden depender de otro `S*`. El orden de rodajas lo da el rework, no el informe.
 - **Ya cumple** no puede estar vacío: lo correcto también se mantiene.
@@ -129,4 +132,5 @@ Usar Express (o Fastify, Hono…): el framework HTTP solo entra en `X1`, nunca c
 | Contar mal el resumen | Se cuenta de la tabla |
 | Tratar el framework o la BD como urgente | `X1`, info; migración aparte y al final |
 | Listar 40 filas sin orden | Por severidad y dependencia (S antes que C antes que X) |
+| Numerar `F-01…` y omitir «No es hallazgo» / «Qué no comprobé» porque «es una auditoría general» | Mismo formato siempre: IDs del catálogo, `N<n>` para lo nuevo, seis secciones |
 | Modificar el proyecto «de paso» (incluida una instalación en su carpeta) | Solo lectura. Las pruebas van en una copia en `/tmp` |
