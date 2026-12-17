@@ -124,6 +124,7 @@ Qué bloquea una migración incremental: …  (no un porcentaje de «cumplimient
 - **El formato es el mismo aunque el encargo sea «audita» a secas, el proyecto ya sea casi hexagonal o aparezcan fallos que el catálogo no cubre** (carreras, tests intermitentes, límites, auditoría, fugas de datos). No inventes otra numeración (`F-01…`): un hallazgo del catálogo lleva su ID (p. ej. «sin clippy ni CI» es `O5`), y uno que no encaja lleva `N1`, `N2`… (nuevo) con `Regla` = `—` y `Depende de` = `—`. Si propones añadirlo al catálogo, dilo en «Qué no comprobé».
 - **Un ID del catálogo que contradice un contrato externo documentado** (p. ej. `A1`, REST por contrato con la app) **no se omite ni se reescribe: va en «Decisiones de producto pendientes»** con el motivo. Es la sección donde el rework lo recoge.
 - **Las seis secciones salen siempre**, aunque alguna lleve una línea («Ninguna»). Faltar «No es hallazgo» o «Qué no comprobé» es un informe incompleto. El informe **termina** con «Siguiente paso: `rust-hexagonal-rework`».
+- **La tabla lleva siempre las nueve columnas, en este orden:** `ID | Sev. | Dónde (fichero:línea) | Qué pasa | Regla | Evidencia | Esfuerzo | Arreglo en una línea | Depende de`. No quites ni renombres ninguna: el rework lee `Regla` y `Depende de` para ordenar las rodajas. Para un `N<n>` las dos van a `—`; para un `S*`, `Depende de` es `—`.
 - **Los recuentos del resumen se cuentan de la tabla, fila a fila, al terminar.** Escribe la tabla primero y el resumen después.
 - **`Depende de`:** los `S*`, `A4` y `D4` se arreglan **en el sitio** y no dependen de ningún `C*`/`E*` (déjalo en `—`); solo pueden depender de otro `S*`.
 - **Ya cumple** no puede estar vacío, y **lo que cumple no es un hallazgo**: no abras fila para algo que ya está bien. Un residuo suelto (un `println!` en un proyecto que ya usa `tracing`) es una fila `O2` baja.
@@ -162,4 +163,5 @@ Usar actix-web, axum o cualquier otro framework HTTP: solo entra en `X1`, nunca 
 | Tratar el stack (framework, SQLite) como urgente | `X1`, info; migración aparte y al final |
 | Contar mal el resumen | Se cuenta de la tabla |
 | Numerar `F-01…` y omitir «No es hallazgo» / «Qué no comprobé» porque «es una auditoría general» | Mismo formato siempre: IDs del catálogo, `N<n>` para lo nuevo, seis secciones |
+| Dejar fuera las columnas `Regla` y `Depende de` porque «ya hay muchas» | Las nueve columnas siempre; el rework las consume |
 | Modificar el proyecto «de paso» (incluido `Cargo.lock` o `target/`) | Solo lectura. Las pruebas van en una copia en `/tmp`; comprueba `git status` al terminar |
