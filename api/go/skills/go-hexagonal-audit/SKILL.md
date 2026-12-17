@@ -1,12 +1,18 @@
 ---
 name: go-hexagonal-audit
-description: "Use when asked to audit, review, validate or measure how much an existing Go API (one not created from the template) follows the go-hexagonal-api conventions: layering, CQRS, authorization, JWT, REST vs GraphQL surface, error handling, database access, tests, observability. Read-only; produces the findings report that go-hexagonal-rework consumes."
+description: "MUST be used for ANY request to audit, review (security, quality, code review), validate or measure an existing Go backend or API, even when the request does not mention hexagonal architecture or this skill (\"audita este backend en Go\", \"audit this Go service\", \"revisa la seguridad\"). Covers layering, CQRS, authorization, JWT, REST vs GraphQL surface, error handling, database access, tests, observability, with reproductions. Read-only; its fixed report format (catalog IDs, N<n> for new findings) is consumed by go-hexagonal-rework, so read this skill before starting the audit, not after."
 ---
 
 # Auditoría de un proyecto Go contra `go-hexagonal-api`
 
 **Solo lectura. Evidencia antes que opinión. El informe tiene un formato fijo porque otra skill (`go-hexagonal-rework`) lo consume.**
 
+**Tres reglas inamovibles, desde el primer minuto (el resto del documento las desarrolla):**
+1. **Numeración:** cada fila lleva un ID del catálogo (§3: `S1`, `C7`, `O5`…) o, si no encaja, `N1`, `N2`… **Nunca** `F-01`, `H1`, `A-1` ni otra serie.
+2. **Secciones:** el informe lleva siempre las seis de §5 (Resumen, Hallazgos, Ya cumple, No es hallazgo, Decisiones de producto pendientes, Qué no comprobé) y el cierre «Siguiente paso».
+3. **Reproducir y cubrir:** las reproducciones y la cobertura mínima de §3, con Docker comprobado con `docker info` (§1). Un informe que lo omite no está terminado.
+
+Las reglas viven en `go-hexagonal-api`: léela antes
 Las reglas viven en `go-hexagonal-api`: léela antes (§1 estructura, §4 aplicación, §5 infraestructura, §7 seguridad). Esta skill **no las repite**: da el método, el catálogo de hallazgos con IDs estables y el formato del informe.
 
 ## 1. Inventario (un minuto)
