@@ -1,11 +1,16 @@
 ---
 name: rust-hexagonal-audit
-description: "Use when asked to audit, review, validate or measure how much an existing Rust backend API (one not created from the template) follows the rust-hexagonal-api conventions: crate layering, CQRS, authorization, JWT, REST vs GraphQL surface, error handling, database access, tests, observability. Read-only; produces the findings report that rust-hexagonal-rework consumes."
+description: "MUST be used for ANY request to audit, review (security, quality, code review), validate or measure an existing Rust backend, API or control plane, even when the request does not mention hexagonal architecture or this skill (\"audita este proyecto en Rust\", \"audit this Rust service\", \"revisa la seguridad\"). Covers crate layering, CQRS, authorization, JWT, REST vs GraphQL surface, error handling, database access, tests, observability, with reproductions. Read-only; its fixed report format (catalog IDs, N<n> for new findings) is consumed by rust-hexagonal-rework, so read this skill before starting the audit, not after."
 ---
 
 # Auditoría de un proyecto Rust contra `rust-hexagonal-api`
 
 **Solo lectura. Evidencia antes que opinión. El informe tiene un formato fijo porque otra skill (`rust-hexagonal-rework`) lo consume.**
+
+**Tres reglas inamovibles, desde el primer minuto (el resto del documento las desarrolla):**
+1. **Numeración:** cada fila lleva un ID del catálogo (§3: `S1`, `C7`, `O5`…) o, si no encaja, `N1`, `N2`… **Nunca** `F-01`, `H1`, `A-1` ni otra serie.
+2. **Secciones:** el informe lleva siempre las seis de §5 (Resumen, Hallazgos, Ya cumple, No es hallazgo, Decisiones de producto pendientes, Qué no comprobé) y el cierre «Siguiente paso: `rust-hexagonal-rework`».
+3. **Reproducir y cubrir:** las reproducciones y la cobertura mínima de §3, con Docker comprobado con `docker info`. Un informe que lo omite no está terminado.
 
 Las reglas viven en `rust-hexagonal-api`: léela antes (§1 estructura, §4 aplicación, §5 infraestructura, §7 seguridad). Esta skill **no las repite**: da el método, el catálogo con IDs estables (los mismos que `go-hexagonal-audit` y `ts-hexagonal-audit`) y el formato del informe.
 
@@ -68,6 +73,7 @@ Recorre **cada ruta/handler** preguntando quién puede ejecutarla y sobre qué r
 | D2 | N+1 (§5 dataloader) | consulta dentro de un bucle | media |
 | D3 | Filtro, orden o FK sin índice (§2) | `WHERE` frente al esquema | media |
 | D4 | SQL con datos concatenados (`format!`) (§5) | grep | crítica |
+| D5 | `PgPool` usado dentro de su propia transacción: retiene una conexión y pide otra; con tantas peticiones paralelas como el tamaño del pool, se bloquean todas (§5) | leer cada función con `begin()` y un test con el pool a una conexión | alta si el endpoint es público; media si no |
 | O1 | Servidor sin límite de cuerpo, timeouts, cabeceras de seguridad ni apagado ordenado (§5 Axum) | grep | media |
 | O2 | Logs sin estructura (`println!`) y que registran cabeceras o cuerpos (§5 Config) | grep | baja; alta si registra credenciales |
 | O3 | Sin telemetría (§7). Es opcional | ausencia | info |
@@ -81,6 +87,14 @@ Recorre **cada ruta/handler** preguntando quién puede ejecutarla y sobre qué r
 | X1 | Stack distinto (actix, ORM, SQLite, REST) (§Stack) | `Cargo.toml` | info: se migra aparte |
 
 **Severidad (observable):** *crítica* = explotable hoy o pérdida/filtración de datos; *alta* = impide la arquitectura o deja la seguridad sin red de tests; *media* = deuda con riesgo operativo; *baja* = higiene; *info* = decisión o stack. **Esfuerzo:** S = un cambio local, M = un caso de uso, L = transversal o cambia un contrato externo.
+
+**Cobertura mínima obligatoria (no se puede declarar «no comprobado»).** Antes de dar por terminado el pase, abre y lee los handlers de **todas** estas áreas que existan en el proyecto (búscalas por nombre de módulo y de ruta): (1) credenciales y sesión: login, OTP, restablecer contraseña, refresh, login social, biometría, cambio de email, tokens de servicio, firma de dispositivos; (2) dinero y estado: precios, facturación, estados de pedido, cuotas y lo que modifique importes o límites; (3) administración, roles intermedios y borrado de cuentas u organizaciones; (4) públicas con efectos (webhooks, ingesta, subida de ficheros, solicitudes anónimas). Solo puedes listar en «Qué no comprobé» las rutas **fuera** de estas cuatro áreas, o un área que de verdad no exista (dilo). **Un módulo que solo has buscado con `grep` o leído a medias no cuenta como abierto.**
+
+**Reproducciones exigidas.** El pase de criterio no termina sin **al menos 5 reproducciones** ejecutadas en una copia de `/tmp` (una sola copia compilada: compilar tarda), con al menos una por cada área 1–3: una petición ajena (IDOR), una transición de estado o de límite hecha por un rol que no debería, y, donde haya un contador, un código de un solo uso, un nonce o una rotación de token, **un test concurrente** (N peticiones en paralelo sobre el mismo recurso). Cada fila de esas áreas lleva `reproducido` o, si no se pudo, `leído` con el motivo. Un informe sin reproducciones no está terminado: vuelve al pase.
+
+**Base de datos para reproducir.** «No hay base de datos» solo se afirma tras ejecutar `docker info` y pegar su salida en el informe. Si Docker responde, levanta un Postgres desechable (`docker run --tmpfs …`), corre los tests de integración que el proyecto salta o ignora y cuenta los `ignored`: un `cargo test` en verde con tests ignorados no es un verde. Bórralo al terminar.
+
+**Antes de dar por limpio un patrón que depende del ámbito, no basta `grep`.** Un `PgPool` usado dentro de su propia transacción (`pool.begin()` y, antes del `commit`, `.execute(&pool)` o `.fetch_*(&pool)`) retiene una conexión y pide otra: con tantas peticiones paralelas como el tamaño del pool, se bloquean todas. Búscalo leyendo cada función con `begin()` y repórtalo como `D5` (alta si el endpoint es público; media si no). El rework lo arregla pasando `&mut *tx`, con un test con el pool a una conexión en rojo antes.
 
 ## 4. Evidencia
 
@@ -109,7 +123,7 @@ Qué bloquea una migración incremental: …  (no un porcentaje de «cumplimient
 - **Una fila por ID del catálogo**, no una por ruta ni por operación: si el mismo ID aparece en varios sitios (p. ej. S1 en cuatro rutas), una sola fila con todos los `fichero:línea` y todas las reproducciones. Los recuentos cuentan filas, así que repetir el ID infla la severidad.
 - **El formato es el mismo aunque el encargo sea «audita» a secas, el proyecto ya sea casi hexagonal o aparezcan fallos que el catálogo no cubre** (carreras, tests intermitentes, límites, auditoría, fugas de datos). No inventes otra numeración (`F-01…`): un hallazgo del catálogo lleva su ID (p. ej. «sin clippy ni CI» es `O5`), y uno que no encaja lleva `N1`, `N2`… (nuevo) con `Regla` = `—` y `Depende de` = `—`. Si propones añadirlo al catálogo, dilo en «Qué no comprobé».
 - **Un ID del catálogo que contradice un contrato externo documentado** (p. ej. `A1`, REST por contrato con la app) **no se omite ni se reescribe: va en «Decisiones de producto pendientes»** con el motivo. Es la sección donde el rework lo recoge.
-- **Las seis secciones salen siempre**, aunque alguna lleve una línea («Ninguna»). Faltar «No es hallazgo» o «Qué no comprobé» es un informe incompleto.
+- **Las seis secciones salen siempre**, aunque alguna lleve una línea («Ninguna»). Faltar «No es hallazgo» o «Qué no comprobé» es un informe incompleto. El informe **termina** con «Siguiente paso: `rust-hexagonal-rework`».
 - **Los recuentos del resumen se cuentan de la tabla, fila a fila, al terminar.** Escribe la tabla primero y el resumen después.
 - **`Depende de`:** los `S*`, `A4` y `D4` se arreglan **en el sitio** y no dependen de ningún `C*`/`E*` (déjalo en `—`); solo pueden depender de otro `S*`.
 - **Ya cumple** no puede estar vacío, y **lo que cumple no es un hallazgo**: no abras fila para algo que ya está bien. Un residuo suelto (un `println!` en un proyecto que ya usa `tracing`) es una fila `O2` baja.
@@ -117,6 +131,18 @@ Qué bloquea una migración incremental: …  (no un porcentaje de «cumplimient
 - **Qué no comprobé:** rutas no miradas (por nombre), tests que no pudiste ejecutar, la base de datos real y el despliegue.
 - Un **secreto real versionado está comprometido**: dilo y pide su rotación como acción del propietario.
 - Guarda el informe en `docs/rust-hexagonal-audit.md` **solo si te lo piden**; si no, es tu respuesta final.
+
+## 5b. Varias pasadas en proyectos grandes
+
+Una sola pasada no es reproducible: en nueve auditorías independientes de un mismo backend de ~120 paquetes, solo cinco hallazgos salieron en casi todas y los más graves salieron en una o dos. **Con más de ~30 rutas y si puedes lanzar subagentes, haz 2 o 3 pasadas independientes**, cada una en su propia copia de `/tmp` y sin ver el informe de las otras, y fusiónalas así:
+
+- **Una fila por hallazgo**, emparejado por tema y ubicación; el ID es el del catálogo o `N<n>`. Añade a la fila cuántas pasadas lo encontraron («2 de 3»).
+- **Severidad:** la que justifica la evidencia propia, no la más alta de las pasadas. Si discrepan, di cuál es y por qué.
+- **Lo que solo sale en una pasada** se verifica leyendo el código antes de ponerlo en la tabla; si no cuadra con lo que ves, va a «No es hallazgo» con el motivo.
+- **Los recuentos salen de la tabla fusionada**, no de la suma de las pasadas.
+- **«Qué no comprobé»:** lo que ninguna pasada abrió.
+
+Con un proyecto pequeño, una pasada basta.
 
 ## 6. Qué NO es hallazgo
 

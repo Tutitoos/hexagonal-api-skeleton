@@ -24,7 +24,7 @@ Lee `ts-hexagonal-api` (las reglas) y parte del informe de `ts-hexagonal-audit` 
 | 2 | **Red de seguridad**: tests de caracterización de la rodaja | Sin ellos no se sabe si se rompe algo |
 | 3 | **Andamiaje sin mover código**: puerta de arquitectura con trinquete, `tsconfig` estricto para lo nuevo, lint, CI | Que lo nuevo ya cumpla desde el primer commit |
 | 4 | **Rodajas verticales**, una por caso de uso | El grueso: `C*`, `E*` |
-| 5 | **Transversales** independientes: `A2` errores, `A3` paginación, `D2` N+1, `D3` índices, `C8` contexto y timeouts, `C7` reloj, `O*` | Cada una, un commit |
+| 5 | **Transversales** independientes: `A2` errores, `A3` paginación, `D2` N+1, `D3` índices, `D5` pool dentro de su transacción (test con el pool a una conexión en rojo antes; el arreglo es usar `tx`), `C8` contexto y timeouts, `C7` reloj, `O*` | Cada una, un commit |
 | 6 | **Cambios de contrato externo** (`A1` REST→GraphQL, ids, login) | Solo con aprobación y con transición |
 | 7 | **Cambios de stack** (`X1`): framework HTTP, ORM, motor de BD, CommonJS→ESM | Último y aparte, con plan de datos |
 | 8 | **Cierre**: nueva auditoría, specs OpenSpec del comportamiento que se conserva, `pnpm verify` | Medir y documentar |

@@ -24,7 +24,7 @@ Lee `rust-hexagonal-api` (las reglas) y parte del informe de `rust-hexagonal-aud
 | 2 | **Red de seguridad**: tests de caracterización de la rodaja | Sin ellos no se sabe si se rompe algo |
 | 3 | **Andamiaje sin mover código**: workspace, `[lints]`, test de arquitectura con trinquete, rustfmt, CI | Que lo nuevo ya cumpla desde el primer commit |
 | 4 | **Rodajas verticales**, una por caso de uso | El grueso: `C*`, `E*` |
-| 5 | **Transversales** independientes: `A2` errores, `A3` paginación, `D2` N+1, `D3` índices, `C8` cancelación y timeouts, `C7` reloj, `O*` | Cada una, un commit |
+| 5 | **Transversales** independientes: `A2` errores, `A3` paginación, `D2` N+1, `D3` índices, `D5` pool dentro de su transacción (test con el pool a una conexión en rojo antes; el arreglo es pasar `&mut *tx`), `C8` cancelación y timeouts, `C7` reloj, `O*` | Cada una, un commit |
 | 6 | **Cambios de contrato externo** (`A1` REST→GraphQL, ids, login) | Solo con aprobación y con transición |
 | 7 | **Cambios de stack** (`X1`): framework HTTP, ORM, motor de BD | Último y aparte, con plan de datos |
 | 8 | **Cierre**: nueva auditoría, specs OpenSpec del comportamiento que se conserva, verificación completa | Medir y documentar |
