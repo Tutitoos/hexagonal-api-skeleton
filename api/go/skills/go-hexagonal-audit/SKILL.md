@@ -12,7 +12,6 @@ description: "MUST be used for ANY request to audit, review (security, quality, 
 2. **Secciones:** el informe lleva siempre las seis de §5 (Resumen, Hallazgos, Ya cumple, No es hallazgo, Decisiones de producto pendientes, Qué no comprobé) y el cierre «Siguiente paso».
 3. **Reproducir y cubrir:** las reproducciones y la cobertura mínima de §3, con Docker comprobado con `docker info` (§1). Un informe que lo omite no está terminado.
 
-Las reglas viven en `go-hexagonal-api`: léela antes
 Las reglas viven en `go-hexagonal-api`: léela antes (§1 estructura, §4 aplicación, §5 infraestructura, §7 seguridad). Esta skill **no las repite**: da el método, el catálogo de hallazgos con IDs estables y el formato del informe.
 
 ## 1. Inventario (un minuto)
