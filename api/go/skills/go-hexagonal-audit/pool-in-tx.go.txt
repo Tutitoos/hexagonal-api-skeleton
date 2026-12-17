@@ -1,0 +1,134 @@
+package archtest
+
+import (
+	"bytes"
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/printer"
+	"go/token"
+	"io/fs"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// pools are the names the repository gives a connection pool handle.
+var pools = map[string]bool{"db": true, "pool": true, "conn": true}
+
+func text(fset *token.FileSet, n ast.Node) string {
+	var b bytes.Buffer
+	_ = printer.Fprint(&b, fset, n)
+	return b.String()
+}
+
+func isPool(e ast.Expr) bool {
+	switch v := e.(type) {
+	case *ast.Ident:
+		return pools[v.Name]
+	case *ast.SelectorExpr:
+		return pools[v.Sel.Name]
+	}
+	return false
+}
+
+// poolInTx lists the places where a pool is used while a transaction taken from a pool is open: inside any
+// func(pgx.Tx) literal, and in a function after db.Begin or db.BeginTx. The transaction holds one connection, so
+// the second one is waited for, and as many concurrent calls as the pool has connections wait on each other forever.
+func poolInTx(fset *token.FileSet, f *ast.File) []string {
+	var found []string
+	ast.Inspect(f, func(n ast.Node) bool {
+		switch fn := n.(type) {
+		case *ast.FuncLit:
+			if len(fn.Type.Params.List) == 0 || text(fset, fn.Type.Params.List[0].Type) != "pgx.Tx" {
+				return true
+			}
+			ast.Inspect(fn.Body, func(m ast.Node) bool {
+				if e, ok := m.(ast.Expr); ok && isPool(e) {
+					found = append(found, fmt.Sprintf("%s: %s used inside a func(pgx.Tx)", fset.Position(e.Pos()), text(fset, e)))
+					return false
+				}
+				return true
+			})
+		case *ast.FuncDecl:
+			if fn.Body == nil {
+				return true
+			}
+			ast.Inspect(fn.Body, func(m ast.Node) bool {
+				call, ok := m.(*ast.CallExpr)
+				if !ok {
+					return true
+				}
+				sel, ok := call.Fun.(*ast.SelectorExpr)
+				if !ok || (sel.Sel.Name != "Begin" && sel.Sel.Name != "BeginTx") || !isPool(sel.X) {
+					return true
+				}
+				handle, begin := text(fset, sel.X), fset.Position(call.Pos())
+				ast.Inspect(fn.Body, func(k ast.Node) bool {
+					e, ok := k.(ast.Expr)
+					if !ok || e == sel.X || fset.Position(e.Pos()).Offset <= begin.Offset {
+						return true
+					}
+					if text(fset, e) == handle {
+						found = append(found, fmt.Sprintf("%s: %s used after %s at line %d", fset.Position(e.Pos()), handle, sel.Sel.Name, begin.Line))
+						return false
+					}
+					return true
+				})
+				return true
+			})
+		}
+		return true
+	})
+	return found
+}
+
+func TestNoPoolIsUsedInsideItsOwnTransaction(t *testing.T) {
+	fset := token.NewFileSet()
+	for _, root := range []string{"../../internal", "../../cmd"} {
+		err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+				return err
+			}
+			f, err := parser.ParseFile(fset, path, nil, 0)
+			if err != nil {
+				return err
+			}
+			for _, finding := range poolInTx(fset, f) {
+				t.Error(finding)
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// The check must keep finding what it exists for: a detector that silently stopped matching would pass everything.
+func TestPoolInTxFindsTheCasesItIsFor(t *testing.T) {
+	for name, tc := range map[string]struct {
+		source string
+		want   int
+	}{
+		"pool read in a transaction closure": {`package p
+func (s S) f() error { return session.WithTx(ctx, s.db, func(tx pgx.Tx) error { _, err := read(ctx, s.db); return err }) }`, 1},
+		"pool read after Begin": {`package p
+func (s S) f() error { tx, _ := s.db.Begin(ctx); _, err := read(ctx, s.db); _ = tx; return err }`, 1},
+		"transaction handle only": {`package p
+func (s S) f() error { return session.WithTx(ctx, s.db, func(tx pgx.Tx) error { _, err := read(ctx, tx); return err }) }`, 0},
+		"pool before and after the transaction": {`package p
+func (s S) f() error { _ = read(ctx, s.db); err := session.WithTx(ctx, s.db, func(tx pgx.Tx) error { return write(ctx, tx) }); _ = read(ctx, s.db); return err }`, 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			fset := token.NewFileSet()
+			f, err := parser.ParseFile(fset, "p.go", tc.source, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := poolInTx(fset, f); len(got) != tc.want {
+				t.Errorf("findings = %v, want %d", got, tc.want)
+			}
+		})
+	}
+}

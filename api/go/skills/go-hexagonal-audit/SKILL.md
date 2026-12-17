@@ -37,6 +37,8 @@ Si un hook (por ejemplo el de Kivgraph: `STOP: … regular expression groping fo
 
 Si el proyecto ya tiene `internal/platform/` y un `.golangci.yml` con `depguard`, ejecútalo: sus violaciones son hallazgos medidos. Si no tiene capas, `depguard` no dispara nada y **eso no significa que cumpla**: manda `go list`.
 
+**D5, pool dentro de su transacción.** `grep` no lo ve. Copia `pool-in-tx.go.txt` (junto a esta skill) a un paquete de tu copia de `/tmp` como `internal/archtest/pool_in_tx_test.go`, ajusta las rutas de `internal` y `cmd` si el proyecto las llama distinto y ejecuta `go test ./internal/archtest`: cada línea que imprime es una fila `D5` **medida**. Para marcarla `reproducida`, abre el servicio con un pool de `MaxConns=1` y llámalo con un `context` con plazo: si no termina, el hallazgo es real. Solo detecta los nombres `db`, `pool` y `conn`; si el proyecto usa otros, añádelos al mapa `pools`.
+
 ## 3. Pase de criterio: catálogo de hallazgos
 
 Recorre **cada handler/ruta** preguntando quién puede ejecutarla y sobre qué recurso (S1, S2), y cada servicio preguntando dónde está la regla de negocio (C4). Cita siempre la regla de `go-hexagonal-api` (§).
@@ -73,6 +75,7 @@ Recorre **cada handler/ruta** preguntando quién puede ejecutarla y sobre qué r
 | D2 | N+1 (§5 dataloader) | consulta dentro de un bucle | media |
 | D3 | Filtro, orden o FK sin índice (§2) | `WHERE` frente al esquema | media |
 | D4 | SQL con datos concatenados (§5) | `Sprintf` en SQL | crítica |
+| D5 | Pool usado dentro de su propia transacción: la transacción retiene una conexión y la lectura pide otra; con tantas peticiones paralelas como conexiones, todas se bloquean (§5 PostgreSQL) | `pool-in-tx.go.txt` (ver abajo) y un test con `MaxConns=1` | alta si el endpoint es público o sin sesión (denegación de servicio); media si no |
 | O1 | `gin.Default()`, sin `ReadHeaderTimeout`, sin apagado ordenado (§5 Gin) | grep | media |
 | O2 | Logs sin estructura (`fmt.Println`, `log.*`) (§5 Config) | grep | baja |
 | O3 | Sin telemetría (§7). Es opcional | ausencia | info |
@@ -121,6 +124,18 @@ Qué bloquea una migración incremental: …  (no un porcentaje de «cumplimient
 - **Qué no comprobé:** rutas que no llegaste a mirar (por nombre), tests que no pudiste ejecutar, la base de datos real y el despliegue. Márcalo; no lo supongas.
 - Guarda el informe en `docs/go-hexagonal-audit.md` **solo si te lo piden**; si no, es tu respuesta final.
 
+## 5b. Varias pasadas en proyectos grandes
+
+Una sola pasada no es reproducible: en nueve auditorías independientes de un mismo backend de ~120 paquetes, solo cinco hallazgos salieron en casi todas y los más graves (un bloqueo del pool, un cambio de estado financiero por un rol intermedio) salieron en una o dos. **Con más de ~30 rutas y si puedes lanzar subagentes, haz 2 o 3 pasadas independientes**, cada una en su propia copia de `/tmp` y sin ver el informe de las otras, y fusiónalas así:
+
+- **Una fila por hallazgo**, emparejado por tema y ubicación; el ID es el del catálogo o `N<n>`. Añade a la fila cuántas pasadas lo encontraron («2 de 3»).
+- **Severidad:** la que justifica la evidencia propia, no la más alta de las pasadas. Si discrepan, di cuál es y por qué.
+- **Lo que solo sale en una pasada** se verifica leyendo el código antes de ponerlo en la tabla; si no cuadra con lo que ves, va a «No es hallazgo» con el motivo (una pasada afirmó que el CI no corría por la rama y era falso).
+- **Los recuentos salen de la tabla fusionada**, no de la suma de las pasadas.
+- **«Qué no comprobé»:** lo que ninguna pasada abrió.
+
+Con un proyecto pequeño, una pasada basta.
+
 ## 6. Qué NO es hallazgo
 
 Usar Gin. Un `GET /health` público. HS256 como algoritmo (el fallo es validarlo mal, S3). Un paquete `middleware` para **autenticar** (el fallo es poner la **autorización** ahí, S1). Usar un ORM o SQLite es solo X1 (info), nunca crítico ni primer paso.
@@ -139,3 +154,4 @@ Usar Gin. Un `GET /health` público. HS256 como algoritmo (el fallo es validarlo
 | Listar 40 filas sin orden | Por severidad y dependencia (S antes que C antes que X) |
 | Numerar `F-01…` y omitir «No es hallazgo» / «Qué no comprobé» porque «es una auditoría general» | Mismo formato siempre: IDs del catálogo, `N<n>` para lo nuevo, seis secciones |
 | Modificar el proyecto «de paso» | Solo lectura. Las pruebas van en una copia en `/tmp` |
+| Buscar solo con `grep` y dar por limpio un patrón que depende de la estructura (p. ej. un pool usado dentro de su transacción) | Un análisis con `go/ast` (D5); el grep no ve el ámbito |
